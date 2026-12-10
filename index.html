@@ -582,6 +582,7 @@ const WORKS = [
   ['skate','Skate.','Photo / Poster',3,1325,2048],
   ['mikany','Mikany','Poster / Typography',3,1294,2000],
   ['loud-geometry','Loud Geometry','Poster / Event Design',3,1334,2000],
+  ['gotham','Gotham','Poster / Typography',3,1294,2000],
   ['signal-loop','Signal Loop','Motion / Type',3,960,540,'motion/signal-loop.mp4'],
   ['x','X','Pencil Drawing / Portrait',4,960,1280],
   ['besma','Besma','Pencil Drawing / Figure Study',4,960,1280],
@@ -589,6 +590,7 @@ const WORKS = [
   ['fly','Fly','Portrait / Poster',5,1294,2000],
   ['black-ops','Black Ops','Poster / Art',5,1294,2000],
   ['magic','Magic','Poster / Illustration',5,2000,1266],
+  ['buy-by-billy','Buy by Billy','Logo / Identity',5,1080,1080],
   ['green-space','Green Space','Layout / Brochure',5,500,388],
 ].map(([slug,title,cat,series,w,h,video])=>({slug,title,cat,series,w,h,video}));
 // Five words for each piece. 5W4U = five words for you.
@@ -602,6 +604,7 @@ const FIVE = {
   'black-ops': 'soldier dissolving into teal smoke', 'magic': 'two posters for the show', 'green-space': 'a brochure for green lawns',
   'yellow-jacket': 'red hair, yellow jacket, dissolving', 'che': 'green ink, a scope, lilies', 'angel': 'paper wings on cracked newsprint',
   'its-waiting': 'a station, doubled, it\'s waiting', 'skate': 'one ollie, gold grain, one word',
+  'gotham': 'geometry, humanity, new york', 'buy-by-billy': 'two b\'s and an arrow up',
 };
 // One sentence on how each piece was made, shown in the viewer.
 const NOTES = {
@@ -631,6 +634,8 @@ const NOTES = {
   'angel': 'A kneeling figure given butterfly wings, printed over cracked newsprint and bleached to sepia.',
   'its-waiting': 'A station concourse double-exposed with its own reflections, the words caught in the glass.',
   'skate': 'A skate photo pushed into gold grain and burnt paper, one word set under the board.',
+  'gotham': 'A type specimen poster for Gotham: the skyline cut through the wordmark, the Empire State stacked out of the character set.',
+  'buy-by-billy': 'A logo for Buy by Billy: a blue B and a grey B locked together, an arrow pushing forward and a swoosh rising through them.',
 };
 WORKS.forEach(w => { w.five = FIVE[w.slug] || w.cat; w.note = NOTES[w.slug] || ''; });
 const HERO = ['neon-rupture','scorch','profusion','crimson','untitled-i','mikany','heat-check'];
@@ -639,6 +644,8 @@ const REEL = [
   // id, title, medium, poster, seconds
   ['loop:motion/signal-loop.mp4','Signal Loop','Motion / Type','art/thumb/signal-loop.webp',3],
   ['loop:motion/tfc.mp4','TFC','Logo Animation','art/thumb/tfc.webp',3],
+  ['loop:motion/mascot.mp4','5W4U Mascot','Logo Animation','art/thumb/mascot.webp',5],
+  ['loop:motion/wordmark.mp4','Wordmark','Motion / Type','art/thumb/wordmark.webp',6],
   ['8WcStvUz9wU','Fade','Music Video','',91],
   ['Akcp6IzgnQo','Apple','Ad Concept / Motion','',18],
   ['ml2N6OHfmZQ',"Lucifer's Favorite Color",'Edit','',32],
@@ -647,6 +654,8 @@ const REEL = [
   ['lgyT7ZuO4n0','Final Logo','Logo Animation','',5],
   ['27_acp7ebK4','Luck','Edit','',99],
   ['file:Comp%201.mp4','Comp 1','Motion / Edit','art/thumb/comp-1.webp',8],
+  ['file:motion/jbv.mp4','JBV','Logo Animation','art/thumb/jbv.webp',2],
+  ['file:motion/ak.mp4','AK','Ink / Motion','art/thumb/ak.webp',6],
 ];
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
