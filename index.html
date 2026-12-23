@@ -153,6 +153,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hpanel .media button{display:block}
 .hpanel .media img{height:76vh;width:auto}
 .hpanel .media img.wide{width:46vw;height:auto}
+.hpanel .media video{display:block;width:min(58vw,135vh);height:auto;background:#151515}
 .hpanel .big{position:absolute;left:-.22em;bottom:-.32em;z-index:2;color:var(--hot);font-size:clamp(56px,8.6vw,150px);pointer-events:none;white-space:nowrap}
 .hcount{position:absolute;left:var(--pad);bottom:30px;color:var(--dim)}
 .hbar{position:absolute;left:var(--pad);right:var(--pad);bottom:20px;height:2px;background:var(--line)}
@@ -307,7 +308,7 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
   .hintro{width:auto;padding:0 var(--pad) 40px}
   .hintro .hint:last-child{display:none}
   .hpanel .media{order:-1}
-  .hpanel .media img{max-height:none;max-width:100%;width:100%;height:auto}
+  .hpanel .media img,.hpanel .media video{max-height:none;max-width:100%;width:100%;height:auto}
   .hpanel .big{position:static;display:block;margin:-.3em 0 0;font-size:clamp(36px,11vw,64px)!important;white-space:normal}
   .hpanel dl{grid-template-columns:1fr 1fr}
   .hcount,.hbar{display:none}
@@ -456,11 +457,11 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
       <div class="htrack" id="htrack">
         <div class="hpanel hintro">
           <h2 class="mega split" id="work-title">Selected<span class="dot">.</span></h2>
-          <p class="mono hint">[ six pieces / five words each ]</p>
+          <p class="mono hint">[ seven pieces / five words each ]</p>
           <p class="mono hint">keep scrolling, it moves sideways →</p>
         </div>
       </div>
-      <div class="hcount mono" id="hcount">00 / 06</div>
+      <div class="hcount mono" id="hcount">00 / 07</div>
       <div class="hbar" aria-hidden="true"><i id="hbar"></i></div>
     </div>
   </section>
@@ -584,6 +585,7 @@ const WORKS = [
   ['loud-geometry','Loud Geometry','Poster / Event Design',3,1334,2000],
   ['gotham','Gotham','Poster / Typography',3,1294,2000],
   ['signal-loop','Signal Loop','Motion / Type',3,960,540,'motion/signal-loop.mp4'],
+  ['wordmark','Wordmark','Motion / Ident',3,1440,810,'motion/wordmark.mp4'],
   ['x','X','Pencil Drawing / Portrait',4,960,1280],
   ['besma','Besma','Pencil Drawing / Figure Study',4,960,1280],
   ['violet-haze','Violet Haze','Visual',5,1294,2000],
@@ -603,8 +605,8 @@ const FIVE = {
   'besma': 'pencil, pose, soft summer light', 'violet-haze': 'violet noise over green glitch', 'fly': 'eagles green, newsprint, game day',
   'black-ops': 'soldier dissolving into teal smoke', 'magic': 'two posters for the show', 'green-space': 'a brochure for green lawns',
   'yellow-jacket': 'red hair, yellow jacket, dissolving', 'che': 'green ink, a scope, lilies', 'angel': 'paper wings on cracked newsprint',
-  'its-waiting': 'a station, doubled, it\'s waiting', 'skate': 'one ollie, gold grain, one word',
-  'gotham': 'geometry, humanity, new york', 'buy-by-billy': 'two b\'s and an arrow up',
+  'its-waiting': 'a station, doubled, it\'s waiting', 'skate': 'ollie, gold grain, one word',
+  'gotham': 'geometry, humanity, new york, stacked', 'buy-by-billy': 'two b\'s, one arrow up', 'wordmark': 'the name, poured, snapping back',
 };
 // One sentence on how each piece was made, shown in the viewer.
 const NOTES = {
@@ -636,16 +638,17 @@ const NOTES = {
   'skate': 'A skate photo pushed into gold grain and burnt paper, one word set under the board.',
   'gotham': 'A type specimen poster for Gotham: the skyline cut through the wordmark, the Empire State stacked out of the character set.',
   'buy-by-billy': 'A logo for Buy by Billy: a blue B and a grey B locked together, an arrow pushing forward and a swoosh rising through them.',
+  'wordmark': 'The 5words4u wordmark as a six-second ident: the letters pour sideways and snap back, red bleeding through the white.',
 };
 WORKS.forEach(w => { w.five = FIVE[w.slug] || w.cat; w.note = NOTES[w.slug] || ''; });
 const HERO = ['neon-rupture','scorch','profusion','crimson','untitled-i','mikany','heat-check'];
-const FEATURED = ['scorch','profusion','crimson','midnight-velocity','mikany','untitled-ii'];
+const FEATURED = ['scorch','profusion','wordmark','crimson','midnight-velocity','mikany','untitled-ii'];
 const REEL = [
   // id, title, medium, poster, seconds
   ['loop:motion/signal-loop.mp4','Signal Loop','Motion / Type','art/thumb/signal-loop.webp',3],
   ['loop:motion/tfc.mp4','TFC','Logo Animation','art/thumb/tfc.webp',3],
   ['loop:motion/mascot.mp4','5W4U Mascot','Logo Animation','art/thumb/mascot.webp',5],
-  ['loop:motion/wordmark.mp4','Wordmark','Motion / Type','art/thumb/wordmark.webp',6],
+  ['loop:motion/wordmark.mp4','Wordmark','Motion / Ident','art/thumb/wordmark.webp',6],
   ['8WcStvUz9wU','Fade','Music Video','',91],
   ['Akcp6IzgnQo','Apple','Ad Concept / Motion','',18],
   ['ml2N6OHfmZQ',"Lucifer's Favorite Color",'Edit','',32],
@@ -788,8 +791,10 @@ FEATURED.map(bySlug).forEach((w, k) => {
     const d = el('div'), dt = el('dt'); dt.append(el('span', 'chip', k)); d.append(dt, el('dd', '', v)); dl.append(d);
   });
   const media = el('div', 'media'), b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `Open ${w.title}`); b.dataset.cur = 'View';
-  // Sized from the aspect ratio, so the track measures right before any image loads.
-  const i = img(w, 'full'); i.srcset = `art/thumb/${w.slug}.webp ${Math.min(900, w.w)}w, art/full/${w.slug}.webp ${w.w}w`; i.sizes = '(max-width:900px) 100vw, 46vw';
+  // Sized from the aspect ratio, so the track measures right before anything loads. A video piece plays muted on the track itself, from when the section is near.
+  let i;
+  if (w.video) { i = el('video'); Object.assign(i, {muted: true, loop: true, playsInline: true, preload: 'none', poster: `art/thumb/${w.slug}.webp`}); i.dataset.src = w.video; i.setAttribute('aria-label', `${w.title}, ${w.cat}`); }
+  else { i = img(w, 'full'); i.srcset = `art/thumb/${w.slug}.webp ${Math.min(900, w.w)}w, art/full/${w.slug}.webp ${w.w}w`; i.sizes = '(max-width:900px) 100vw, 46vw'; }
   i.style.aspectRatio = `${w.w} / ${w.h}`; i.dataset.ratio = w.w / w.h;
   b.append(i); b.addEventListener('click', () => openWork(w.i));
   media.append(b, el('span', 'mega big', w.title)); media.lastChild.setAttribute('aria-hidden', 'true');
@@ -1167,7 +1172,7 @@ $('#fiveCopy').addEventListener('click', async () => {
 });
 
 // Reveals.
-new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); htrack.classList.add('live'); } }, {rootMargin: '100%'}).observe($('#work'));
+new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); htrack.classList.add('live'); htrack.querySelectorAll('video').forEach(v => { v.src = v.dataset.src; if (!reduce) v.play().catch(() => {}); }); } }, {rootMargin: '100%'}).observe($('#work'));
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12, rootMargin: '0px 0px -6% 0px'});
   $$('.reveal,.split').forEach(n => io.observe(n));
@@ -1220,15 +1225,17 @@ function loop() {
   requestAnimationFrame(loop);
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive: true});
-// Selected: when the scrolling stops inside the pinned track, settle on the nearest panel so no piece is left half off-screen.
-let snapT = 0;
+// Selected: when the scrolling stops inside the pinned track, settle on a panel so no piece is left half off-screen.
+// It settles onward, the way you were scrolling, once you are 30px past a stop: a wheel notch is never pulled back to the panel you just left.
+let snapT = 0, dir = 1, yPrev = scrollY;
 function snapH() {
   if (!hspan || reduce) return;
   const r = hw.getBoundingClientRect(), span = r.height - innerHeight; if (r.top > 0 || r.bottom < innerHeight) return;
-  const x = clamp(-r.top / span) * hspan, stops = [0, ...[...htrack.querySelectorAll('.hpanel')].map(p => Math.min(p.offsetLeft, hspan))];
-  const near = stops.reduce((a, s) => Math.abs(s - x) < Math.abs(a - x) ? s : a, 0), top = scrollY + r.top + near / hspan * span;
+  const x = clamp(-r.top / span) * hspan, stops = [0, ...[...htrack.querySelectorAll('.hpanel')].map(p => Math.min(p.offsetLeft, hspan)), hspan];
+  const near = dir > 0 ? Math.min(...stops.filter(s => s >= x - 30)) : Math.max(...stops.filter(s => s <= x + 30)), top = scrollY + r.top + near / hspan * span;
   if (Math.abs(top - scrollY) > 2) scrollTo({top, behavior: 'smooth'});
 }
+addEventListener('scroll', () => { dir = Math.sign(scrollY - yPrev) || dir; yPrev = scrollY; }, {passive: true});
 if ('onscrollend' in window) addEventListener('scrollend', snapH); else addEventListener('scroll', () => { clearTimeout(snapT); snapT = setTimeout(snapH, 160); }, {passive: true});
 const relayout = () => { layoutH(); measureMq(); onScroll(); };
 addEventListener('resize', relayout);
