@@ -1238,7 +1238,9 @@ function snapH() {
   if (Math.abs(top - scrollY) > 2) scrollTo({top, behavior: 'smooth'});
 }
 addEventListener('scroll', () => { dir = Math.sign(scrollY - yPrev) || dir; yPrev = scrollY; }, {passive: true});
-if ('onscrollend' in window) addEventListener('scrollend', snapH); else addEventListener('scroll', () => { clearTimeout(snapT); snapT = setTimeout(snapH, 160); }, {passive: true});
+// Wait for a 160ms pause: small wheel steps can each fire their own scrollend, and settling between them would drag the page back.
+addEventListener('scroll', () => clearTimeout(snapT), {passive: true});
+addEventListener('onscrollend' in window ? 'scrollend' : 'scroll', () => { clearTimeout(snapT); snapT = setTimeout(snapH, 160); }, {passive: true});
 const relayout = () => { layoutH(); measureMq(); onScroll(); };
 addEventListener('resize', relayout);
 requestAnimationFrame(relayout); document.fonts.ready.then(relayout); addEventListener('load', relayout);
