@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
-<meta name="description" content="5W4U: five words for you. Digital collage, 3D chrome, posters, graphite and motion by William Schiesser, New Jersey.">
+<meta name="description" content="5W4U: five words for you. Motion, video edits, digital collage, 3D chrome, posters and graphite by William Schiesser, New Jersey.">
 <meta property="og:title" content="William Schiesser / 5W4U">
-<meta property="og:description" content="Five words for you. Digital collage, chrome, grain, graphite and motion from New Jersey.">
+<meta property="og:description" content="Five words for you. Motion, video, digital collage, chrome and graphite from New Jersey.">
 <meta property="og:image" content="https://fivewordsfouru.github.io/og.jpg">
 <meta property="og:url" content="https://fivewordsfouru.github.io/">
 <meta name="twitter:card" content="summary_large_image">
@@ -153,6 +153,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hpanel .media button{display:block}
 .hpanel .media img{height:76vh;width:auto}
 .hpanel .media img.wide{width:46vw;height:auto}
+.hpanel .media video,.hpanel .media img.yt{display:block;width:min(58vw,135vh);height:auto;background:#151515}
+.hpanel .play{position:absolute;right:12px;top:12px;padding:5px 10px;background:#0b0b0bd9;border:1px solid #ffffff2e;font:700 12px var(--mono);letter-spacing:.04em}
+.hpanel .media button:hover .play{background:var(--hot);color:#0b0b0b;border-color:var(--hot)}
 .hpanel .big{position:absolute;left:-.22em;bottom:-.32em;z-index:2;color:var(--hot);font-size:clamp(56px,8.6vw,150px);pointer-events:none;white-space:nowrap}
 .hcount{position:absolute;left:var(--pad);bottom:30px;color:var(--dim)}
 .hbar{position:absolute;left:var(--pad);right:var(--pad);bottom:20px;height:2px;background:var(--line)}
@@ -307,7 +310,7 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
   .hintro{width:auto;padding:0 var(--pad) 40px}
   .hintro .hint:last-child{display:none}
   .hpanel .media{order:-1}
-  .hpanel .media img{max-height:none;max-width:100%;width:100%;height:auto}
+  .hpanel .media img,.hpanel .media img.yt,.hpanel .media video{max-height:none;max-width:100%;width:100%;height:auto}
   .hpanel .big{position:static;display:block;margin:-.3em 0 0;font-size:clamp(36px,11vw,64px)!important;white-space:normal}
   .hpanel dl{grid-template-columns:1fr 1fr}
   .hcount,.hbar{display:none}
@@ -420,7 +423,7 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
 <header class="nav">
   <a class="logo" href="#top" aria-label="5W4U, back to top"><img src="mark.svg" width="46" height="46" alt=""></a>
   <nav class="pill" aria-label="Main">
-    <a href="#series">Series</a><a href="#work">Work</a><a href="#archive">Archive</a><a href="#motion">Motion</a><a href="#lab">Lab</a><a href="#info">Info</a>
+    <a href="#series">Series</a><a href="#work">Work</a><a href="#motion">Motion</a><a href="#archive">Archive</a><a href="#lab">Lab</a><a href="#info">Info</a>
   </nav>
   <div class="right"><button class="snd" type="button" id="snd" aria-pressed="false" aria-label="Sound effects"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="sndLabel">Sound off</span></button><a class="br" href="#contact">Contact</a></div>
 </header>
@@ -430,7 +433,7 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
     <div class="caps" id="caps"></div>
     <div class="hero-type">
       <h1 class="mega" id="name"><span>William</span><span>Schiesser<span class="dot">.</span></span></h1>
-      <span class="chip sub">5W4U · digital art &amp; graphic design</span>
+      <span class="chip sub">5W4U · motion, digital art &amp; graphic design</span>
       <svg class="sticker" viewBox="0 0 1503.25 920.64" aria-hidden="true"><use href="#logo"/></svg>
       <div><a class="br enter" href="#series" id="enter">Enter with sound ♪</a></div>
       <a class="mono quiet" href="#series">[ or just scroll ]</a>
@@ -456,13 +459,18 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
       <div class="htrack" id="htrack">
         <div class="hpanel hintro">
           <h2 class="mega split" id="work-title">Selected<span class="dot">.</span></h2>
-          <p class="mono hint">[ six pieces / five words each ]</p>
+          <p class="mono hint">[ nine pieces / video first / five words each ]</p>
           <p class="mono hint">keep scrolling, it moves sideways →</p>
         </div>
       </div>
-      <div class="hcount mono" id="hcount">00 / 06</div>
+      <div class="hcount mono" id="hcount">00 / 09</div>
       <div class="hbar" aria-hidden="true"><i id="hbar"></i></div>
     </div>
+  </section>
+
+  <section id="motion" aria-labelledby="motion-title">
+    <h2 class="mega sec-title reveal" id="motion-title">Motion<span class="dot">.</span></h2>
+    <div class="reel" id="reel"></div>
   </section>
 
   <section id="archive" aria-labelledby="archive-title">
@@ -474,11 +482,6 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
     </div>
     <div class="filters" id="filters" role="group" aria-label="Filter the archive"></div>
     <ul class="rows" id="rows"></ul>
-  </section>
-
-  <section id="motion" aria-labelledby="motion-title">
-    <h2 class="mega sec-title reveal" id="motion-title">Motion<span class="dot">.</span></h2>
-    <div class="reel" id="reel"></div>
   </section>
 
   <section id="lab" aria-labelledby="lab-title">
@@ -563,7 +566,7 @@ const SERIES = [
   ['Extended Archive', 'Posters & client work'],
 ];
 const WORKS = [
-  // slug, title, medium, series, width, height[, video]
+  // slug, title, medium, series, width, height[, video: an .mp4 path, or yt:<YouTube id> with the still in art/]
   ['scorch','Scorch','Digital Collage / Portrait',0,1086,1448],
   ['neon-rupture','Neon Rupture','Digital Collage / Portrait',0,1050,1489],
   ['untitled-i','Untitled I','Distressed Photo',0,1740,2000],
@@ -578,20 +581,21 @@ const WORKS = [
   ['untitled-ii','Untitled II','Mixed Media / Automotive',2,792,736],
   ['midnight-velocity','Midnight Velocity','Automotive / Digital Art',2,1920,1080],
   ['still-waiting','Still Waiting','Photo / Art',2,1294,2000],
-  ['its-waiting','It\'s Waiting','Photo / Double Exposure',2,1325,2048],
   ['skate','Skate.','Photo / Poster',3,1325,2048],
   ['mikany','Mikany','Poster / Typography',3,1294,2000],
-  ['loud-geometry','Loud Geometry','Poster / Event Design',3,1334,2000],
-  ['gotham','Gotham','Poster / Typography',3,1294,2000],
-  ['signal-loop','Signal Loop','Motion / Type',3,960,540,'motion/signal-loop.mp4'],
-  ['x','X','Pencil Drawing / Portrait',4,960,1280],
+  ['loud-geometry','Loud Geometry','Poster / Event Design',3,1214,1876],
+  ['liquid-chrome','Liquid Chrome','Motion / 3D',3,1440,810,'motion/liquid-chrome.mp4'],
+  ['luck','Luck','Video Edit',3,936,526,'yt:27_acp7ebK4'],
+  ['apple','Apple','Motion / Ad Concept',3,1192,670,'yt:Akcp6IzgnQo'],
+  ['mascot','5W4U Mascot','Motion / Character',3,1920,1080,'motion/mascot.mp4'],
+  ['signal-loop','Signal Loop','Motion / Type',3,1440,810,'motion/signal-loop.mp4'],
+  ['wordmark','Wordmark','Motion / Ident',3,1440,810,'motion/wordmark.mp4'],
+  ['x','X','Pencil Drawing / Portrait',4,948,1116],
   ['besma','Besma','Pencil Drawing / Figure Study',4,960,1280],
   ['violet-haze','Violet Haze','Visual',5,1294,2000],
   ['fly','Fly','Portrait / Poster',5,1294,2000],
   ['black-ops','Black Ops','Poster / Art',5,1294,2000],
   ['magic','Magic','Poster / Illustration',5,2000,1266],
-  ['buy-by-billy','Buy by Billy','Logo / Identity',5,1080,1080],
-  ['green-space','Green Space','Layout / Brochure',5,500,388],
 ].map(([slug,title,cat,series,w,h,video])=>({slug,title,cat,series,w,h,video}));
 // Five words for each piece. 5W4U = five words for you.
 const FIVE = {
@@ -601,10 +605,11 @@ const FIVE = {
   'midnight-velocity': 'headlights cut through the dark', 'still-waiting': 'empty platform, train never stops', 'mikany': 'pink poster, loud, sold out',
   'loud-geometry': 'festival lineup in neon geometry', 'signal-loop': 'liquid chrome letters, looping forever', 'x': 'graphite teeth, a quiet face',
   'besma': 'pencil, pose, soft summer light', 'violet-haze': 'violet noise over green glitch', 'fly': 'eagles green, newsprint, game day',
-  'black-ops': 'soldier dissolving into teal smoke', 'magic': 'two posters for the show', 'green-space': 'a brochure for green lawns',
+  'black-ops': 'soldier dissolving into teal smoke', 'magic': 'two posters for the show',
   'yellow-jacket': 'red hair, yellow jacket, dissolving', 'che': 'green ink, a scope, lilies', 'angel': 'paper wings on cracked newsprint',
-  'its-waiting': 'a station, doubled, it\'s waiting', 'skate': 'one ollie, gold grain, one word',
-  'gotham': 'geometry, humanity, new york', 'buy-by-billy': 'two b\'s and an arrow up',
+  'skate': 'ollie, gold grain, one word',
+  'wordmark': 'the name, poured, snapping back',
+  'liquid-chrome': 'pink glass melting into chrome', 'luck': 'purple light, bucket hat, luck', 'apple': 'your whole health, one spiral', 'mascot': 'kid lands, then letters build',
 };
 // One sentence on how each piece was made, shown in the viewer.
 const NOTES = {
@@ -615,7 +620,7 @@ const NOTES = {
   'pink-static': 'Stacked speakers and type collaged under a wash of pink static.',
   'heat-check': 'A mirror pose reworked in teal grain and heavy contrast.',
   'profusion': 'A chrome shard sculpture built in 3D, lit to match the sun, then composited into a shoreline photo.',
-  'profusion-ii': 'The second chrome composite: a sculpture suspended over still water, its reflection matched by hand.',
+  'profusion-ii': 'The second chrome composite: the same shards, set down behind a house on still autumn water.',
   'untitled-ii': 'Mixed media: an old car in a graveyard with a hand-drawn red cross-out.',
   'midnight-velocity': 'A night car shot pushed through light streaks, glow and grain.',
   'still-waiting': 'An empty platform at night, treated so the train lights never quite resolve.',
@@ -628,34 +633,34 @@ const NOTES = {
   'fly': 'A game-day poster in Eagles green on newsprint texture.',
   'black-ops': 'A poster of a soldier dissolving into teal smoke.',
   'magic': 'Two companion posters for a show.',
-  'green-space': 'A brochure layout for a lawn-care client.',
   'yellow-jacket': 'A figure mid-fall dissolving into a teal rock texture, the grain pulled up until the edges burn.',
   'che': 'A figure sighting down a scope, flooded with green ink wash over a cream paper ground.',
   'angel': 'A kneeling figure given butterfly wings, printed over cracked newsprint and bleached to sepia.',
-  'its-waiting': 'A station concourse double-exposed with its own reflections, the words caught in the glass.',
   'skate': 'A skate photo pushed into gold grain and burnt paper, one word set under the board.',
-  'gotham': 'A type specimen poster for Gotham: the skyline cut through the wordmark, the Empire State stacked out of the character set.',
-  'buy-by-billy': 'A logo for Buy by Billy: a blue B and a grey B locked together, an arrow pushing forward and a swoosh rising through them.',
+  'liquid-chrome': 'Eight seconds of chrome and pink glass folding through itself, cut to loop.',
+  'luck': 'A 99-second edit in heavy purple and magenta, framed like worn film.',
+  'apple': 'An 18-second ad concept for Apple Health: glass cards, pink tiles and phones moving through one white space.',
+  'mascot': 'The 5W4U mascot drops onto the first letter and the rest of the logo builds underneath.',
+  'wordmark': 'The 5words4u wordmark as a six-second ident: the letters pour sideways and snap back, red bleeding through the white.',
 };
-WORKS.forEach(w => { w.five = FIVE[w.slug] || w.cat; w.note = NOTES[w.slug] || ''; });
+WORKS.forEach(w => { if (w.video?.startsWith('yt:')) { w.yt = w.video.slice(3); w.video = ''; } w.five = FIVE[w.slug] || w.cat; w.note = NOTES[w.slug] || ''; });
 const HERO = ['neon-rupture','scorch','profusion','crimson','untitled-i','mikany','heat-check'];
-const FEATURED = ['scorch','profusion','crimson','midnight-velocity','mikany','untitled-ii'];
+const FEATURED = ['liquid-chrome','luck','wordmark','apple','mascot','scorch','profusion','crimson','mikany'];
 const REEL = [
-  // id, title, medium, poster, seconds
-  ['loop:motion/signal-loop.mp4','Signal Loop','Motion / Type','art/thumb/signal-loop.webp',3],
-  ['loop:motion/tfc.mp4','TFC','Logo Animation','art/thumb/tfc.webp',3],
-  ['loop:motion/mascot.mp4','5W4U Mascot','Logo Animation','art/thumb/mascot.webp',5],
-  ['loop:motion/wordmark.mp4','Wordmark','Motion / Type','art/thumb/wordmark.webp',6],
+  // id, title, medium, poster, seconds[, wide]. Loops are always wide; four columns, so keep the rows adding up.
+  ['27_acp7ebK4','Luck','Video Edit','art/full/luck.webp',99,1],
+  ['Akcp6IzgnQo','Apple','Ad Concept / Motion','art/full/apple.webp',18,1],
   ['8WcStvUz9wU','Fade','Music Video','',91],
-  ['Akcp6IzgnQo','Apple','Ad Concept / Motion','',18],
-  ['ml2N6OHfmZQ',"Lucifer's Favorite Color",'Edit','',32],
-  ['18iRxq6-Caw','Ref: Osamason','Edit','',26],
   ['JloWNZAzWF0','Chicken','Edit','',24],
+  ['18iRxq6-Caw','Ref: Osamason','Edit','',26],
+  ['ml2N6OHfmZQ',"Lucifer's Favorite Color",'Edit','https://i.ytimg.com/vi/ml2N6OHfmZQ/hq1.jpg',32],
+  ['loop:motion/liquid-chrome.mp4','Liquid Chrome','Motion / 3D','art/thumb/liquid-chrome.webp',8],
+  ['loop:motion/wordmark.mp4','Wordmark','Motion / Ident','art/thumb/wordmark.webp',6],
+  ['loop:motion/tfc.mp4','TFC','Logo Animation','art/thumb/tfc.webp',3],
   ['lgyT7ZuO4n0','Final Logo','Logo Animation','',5],
-  ['27_acp7ebK4','Luck','Edit','',99],
-  ['file:Comp%201.mp4','Comp 1','Motion / Edit','art/thumb/comp-1.webp',8],
   ['file:motion/jbv.mp4','JBV','Logo Animation','art/thumb/jbv.webp',2],
-  ['file:motion/ak.mp4','AK','Ink / Motion','art/thumb/ak.webp',6],
+  ['loop:motion/mascot.mp4','5W4U Mascot','Motion / Character','art/thumb/mascot.webp',5],
+  ['loop:motion/signal-loop.mp4','Signal Loop','Motion / Type','art/thumb/signal-loop.webp',3],
 ];
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -788,10 +793,12 @@ FEATURED.map(bySlug).forEach((w, k) => {
     const d = el('div'), dt = el('dt'); dt.append(el('span', 'chip', k)); d.append(dt, el('dd', '', v)); dl.append(d);
   });
   const media = el('div', 'media'), b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `Open ${w.title}`); b.dataset.cur = 'View';
-  // Sized from the aspect ratio, so the track measures right before any image loads.
-  const i = img(w, 'full'); i.srcset = `art/thumb/${w.slug}.webp ${Math.min(900, w.w)}w, art/full/${w.slug}.webp ${w.w}w`; i.sizes = '(max-width:900px) 100vw, 46vw';
+  // Sized from the aspect ratio, so the track measures right before anything loads. A video piece plays muted on the track itself, from when the section is near.
+  let i;
+  if (w.video) { i = el('video'); Object.assign(i, {muted: true, loop: true, playsInline: true, preload: 'none', poster: `art/thumb/${w.slug}.webp`}); i.dataset.src = w.video; i.setAttribute('aria-label', `${w.title}, ${w.cat}`); }
+  else { i = img(w, 'full'); i.srcset = `art/thumb/${w.slug}.webp ${Math.min(900, w.w)}w, art/full/${w.slug}.webp ${w.w}w`; i.sizes = '(max-width:900px) 100vw, 46vw'; }
   i.style.aspectRatio = `${w.w} / ${w.h}`; i.dataset.ratio = w.w / w.h;
-  b.append(i); b.addEventListener('click', () => openWork(w.i));
+  b.append(i); if (w.yt) { i.classList.add('yt'); b.append(el('span', 'play', '[ ▶ PLAY ]')); } b.addEventListener('click', () => openWork(w.i));
   media.append(b, el('span', 'mega big', w.title)); media.lastChild.setAttribute('aria-hidden', 'true');
   p.append(dl, media); htrack.append(p);
 });
@@ -846,11 +853,11 @@ knob.addEventListener('keydown', e => {
 });
 
 // Motion reel: one treatment for every thumbnail, with the length on each.
-REEL.forEach(([id, title, cat, poster, secs], k) => {
+REEL.forEach(([id, title, cat, poster, secs, wide], k) => {
   const loop = id.startsWith('loop:'), file = id.startsWith('file:'), src = id.slice(5);
-  const b = el('button', 'clip reveal' + (loop ? ' loop' : '')); b.type = 'button'; b.setAttribute('aria-label', `Play ${title}, ${fmt(secs)}`); b.dataset.cur = 'Play'; b.style.setProperty('--k', k % 4);
+  const b = el('button', 'clip reveal' + (loop || wide ? ' loop' : '')); b.type = 'button'; b.setAttribute('aria-label', `Play ${title}, ${fmt(secs)}`); b.dataset.cur = 'Play'; b.style.setProperty('--k', k % 4);
   const f = el('div', 'frame');
-  if (loop) { const v = el('video'); Object.assign(v, {muted: true, loop: true, playsInline: true, poster, src, preload: 'metadata', autoplay: !reduce}); v.setAttribute('aria-hidden', 'true'); f.append(v); }
+  if (loop) { const v = el('video'); Object.assign(v, {muted: true, loop: true, playsInline: true, poster, src, preload: 'none'}); v.setAttribute('aria-hidden', 'true'); f.append(v); }
   else { const i = new Image(480, 270); i.src = poster || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; i.alt = ''; i.loading = 'lazy'; f.append(i); }
   f.append(el('span', 'play', '[ ▶ PLAY ]'), el('span', 'len', loop ? `${fmt(secs)} loop` : fmt(secs)));
   const c = el('div', 'cap-line'); c.append(el('b', '', title), el('span', 'tag', cat));
@@ -890,7 +897,7 @@ function shardOf(im) { // a random 4 or 5 point polygon over the image, in image
   return pts;
 }
 async function shuffle() {
-  const pick = WORKS.filter(w => !w.video).sort(() => Math.random() - .5).slice(0, 5);
+  const pick = WORKS.filter(w => !w.video && !w.yt).sort(() => Math.random() - .5).slice(0, 5);
   const ims = await Promise.all(pick.map(loadThumb));
   pieces = pick.map((w, k) => { const im = ims[k]; if (!im) return null; return {w, im, pts: shardOf(im), x: LW * (.22 + Math.random() * .56), y: LH * (.2 + Math.random() * .6), s: LW * (.45 + Math.random() * .3) / im.width, rot: (Math.random() - .5) * .9}; }).filter(Boolean);
   sel = pieces.length - 1; draw(); Sound.note(3 + Math.floor(Math.random() * 4));
@@ -1015,20 +1022,22 @@ function fracture(node) {
     anims.at(-1).finished.then(() => { anims.forEach(a => a.effect.target.remove()); if (node.isConnected) { node.style.opacity = ''; Sound.snap(); } });
   });
 }
+const player = (yt, title) => { const n = el('iframe'); n.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`; n.title = title; n.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; n.allowFullscreen = true; return n; };
 function openWork(i) {
   current = (i + ORDER.length) % ORDER.length;
   const w = ORDER[current];
   let node;
-  if (w.video) { node = el('video'); Object.assign(node, {src: w.video, controls: true, loop: true, autoplay: true, muted: true, playsInline: true}); }
+  if (w.yt) node = player(w.yt, w.title);
+  else if (w.video) { node = el('video'); Object.assign(node, {src: w.video, controls: true, loop: true, autoplay: true, muted: true, playsInline: true}); }
   else { node = img(w, 'full', false); node.dataset.cur = 'Zoom'; }
   show(`File ${w.file} / ${SERIES[w.series][0]}`, w.title, `“${w.five}” / ${w.cat}`, w.note, node, true);
-  if (!w.video) fracture(node);
+  if (!w.video && !w.yt) fracture(node);
   track('portfolio_artwork_open', {artwork_title: w.title});
 }
 function openVideo(title, cat, src, yt) {
   current = -1;
   let node;
-  if (yt) { node = el('iframe'); node.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`; node.title = title; node.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; node.allowFullscreen = true; }
+  if (yt) node = player(yt, title);
   else { node = el('video'); Object.assign(node, {src, controls: true, autoplay: true, playsInline: true}); node.addEventListener('error', () => stage.replaceChildren(el('p', 'mono', 'This video could not load.')), {once: true}); }
   show('Motion', title, cat, '', node, false);
   track('portfolio_video_open', {video_title: title});
@@ -1167,7 +1176,10 @@ $('#fiveCopy').addEventListener('click', async () => {
 });
 
 // Reveals.
-new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); htrack.classList.add('live'); } }, {rootMargin: '100%'}).observe($('#work'));
+// A video on the Selected track or in the Motion reel plays only while some of it is on screen. Never observed under reduced motion, so there it stays on its poster.
+const onScreen = new IntersectionObserver(es => es.forEach(({isIntersecting, target}) => { if (isIntersecting) target.play().catch(() => {}); else target.pause(); }));
+new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); htrack.classList.add('live'); htrack.querySelectorAll('video').forEach(v => { v.src = v.dataset.src; if (!reduce) onScreen.observe(v); }); } }, {rootMargin: '100%'}).observe($('#work'));
+if (!reduce) $$('.reel video').forEach(v => onScreen.observe(v));
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12, rootMargin: '0px 0px -6% 0px'});
   $$('.reveal,.split').forEach(n => io.observe(n));
@@ -1177,15 +1189,16 @@ if ('IntersectionObserver' in window) {
 const html = document.documentElement, prog = $('#prog');
 const wipes = $$('.wipe'), navLinks = $$('.pill a[href^="#"]'), sections = navLinks.map(a => $(a.getAttribute('href')));
 const hw = $('#work'), hcount = $('#hcount'), hbar = $('#hbar'), N = FEATURED.length;
-let hspan = 0, hidx = -1, thx = 0, hx = 0, sv = 0, lastY = 0, mq = 0, ticking = false;
+let hspan = 0, hstops = [], hidx = -1, thx = 0, hx = 0, sv = 0, lastY = 0, mq = 0, ticking = false;
 function layoutH() {
   htrack.querySelectorAll('.big').forEach(b => { b.style.fontSize = ''; });
   if (mobile()) { hw.style.height = ''; htrack.style.transform = ''; hspan = 0; return; }
   // Portrait pieces fill 76vh; anything wider than the 46vw column fills the width instead.
   const limit = (innerWidth * .46) / (innerHeight * .76);
-  htrack.querySelectorAll('.media img').forEach(i => i.classList.toggle('wide', +i.dataset.ratio > limit));
+  htrack.querySelectorAll('.media img:not(.yt)').forEach(i => i.classList.toggle('wide', +i.dataset.ratio > limit));
   // A long title must not run under the next panel: shrink it to its own media plus a little.
   htrack.querySelectorAll('.media').forEach(m => { const b = m.querySelector('.big'), allow = m.getBoundingClientRect().width + innerWidth * .05, w = b.getBoundingClientRect().width; if (w > allow) b.style.fontSize = (parseFloat(getComputedStyle(b).fontSize) * allow / w).toFixed(1) + 'px'; });
+  hstops = [...htrack.querySelectorAll('article')].map(p => p.offsetLeft);
   hspan = Math.max(0, htrack.scrollWidth - innerWidth); hw.style.height = (innerHeight + hspan) + 'px';
 }
 function onScroll() {
@@ -1206,7 +1219,8 @@ function onScroll() {
   if (hspan) {
     const r = hw.getBoundingClientRect(), hp = clamp(-r.top / (r.height - vh)); thx = -hp * hspan;
     if (reduce) htrack.style.transform = `translate3d(${thx.toFixed(1)}px,0,0)`;
-    const idx = Math.round(hp * N); if (idx !== hidx) { hidx = idx; hcount.textContent = `${pad(idx)} / ${pad(N)}`; Sound.tick(); }
+    // Panels differ in width, so the counter goes by position.
+    const idx = hp > .995 ? N : hstops.filter(x => x < innerWidth * .3 - thx).length; if (idx !== hidx) { hidx = idx; hcount.textContent = `${pad(idx)} / ${pad(N)}`; Sound.tick(); }
     hbar.style.transform = `scaleX(${hp.toFixed(4)})`;
   }
   let on = -1; sections.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .4) on = i; });
@@ -1220,16 +1234,20 @@ function loop() {
   requestAnimationFrame(loop);
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive: true});
-// Selected: when the scrolling stops inside the pinned track, settle on the nearest panel so no piece is left half off-screen.
-let snapT = 0;
+// Selected: when the scrolling stops inside the pinned track, settle on a panel so no piece is left half off-screen.
+// It settles onward, the way you were scrolling, once you are 30px past a stop: a wheel notch is never pulled back to the panel you just left.
+let snapT = 0, dir = 1, yPrev = scrollY;
 function snapH() {
   if (!hspan || reduce) return;
   const r = hw.getBoundingClientRect(), span = r.height - innerHeight; if (r.top > 0 || r.bottom < innerHeight) return;
-  const x = clamp(-r.top / span) * hspan, stops = [0, ...[...htrack.querySelectorAll('.hpanel')].map(p => Math.min(p.offsetLeft, hspan))];
-  const near = stops.reduce((a, s) => Math.abs(s - x) < Math.abs(a - x) ? s : a, 0), top = scrollY + r.top + near / hspan * span;
+  const x = clamp(-r.top / span) * hspan, stops = [0, ...[...htrack.querySelectorAll('.hpanel')].map(p => clamp(p.offsetLeft - innerWidth * .04, 0, hspan)), hspan];
+  const near = dir > 0 ? Math.min(...stops.filter(s => s >= x - 30)) : Math.max(...stops.filter(s => s <= x + 30)), top = scrollY + r.top + near / hspan * span;
   if (Math.abs(top - scrollY) > 2) scrollTo({top, behavior: 'smooth'});
 }
-if ('onscrollend' in window) addEventListener('scrollend', snapH); else addEventListener('scroll', () => { clearTimeout(snapT); snapT = setTimeout(snapH, 160); }, {passive: true});
+addEventListener('scroll', () => { dir = Math.sign(scrollY - yPrev) || dir; yPrev = scrollY; }, {passive: true});
+// Wait for a 160ms pause: small wheel steps can each fire their own scrollend, and settling between them would drag the page back.
+addEventListener('scroll', () => clearTimeout(snapT), {passive: true});
+addEventListener('onscrollend' in window ? 'scrollend' : 'scroll', () => { clearTimeout(snapT); snapT = setTimeout(snapH, 160); }, {passive: true});
 const relayout = () => { layoutH(); measureMq(); onScroll(); };
 addEventListener('resize', relayout);
 requestAnimationFrame(relayout); document.fonts.ready.then(relayout); addEventListener('load', relayout);
