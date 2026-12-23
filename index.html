@@ -153,7 +153,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hpanel .media button{display:block}
 .hpanel .media img{height:76vh;width:auto}
 .hpanel .media img.wide{width:46vw;height:auto}
-.hpanel .media video{display:block;width:min(58vw,135vh);height:auto;background:#151515}
+.hpanel .media video,.hpanel .media img.yt{display:block;width:min(58vw,135vh);height:auto;background:#151515}
+.hpanel .play{position:absolute;right:12px;top:12px;padding:5px 10px;background:#0b0b0bd9;border:1px solid #ffffff2e;font:700 12px var(--mono);letter-spacing:.04em}
+.hpanel .media button:hover .play{background:var(--hot);color:#0b0b0b;border-color:var(--hot)}
 .hpanel .big{position:absolute;left:-.22em;bottom:-.32em;z-index:2;color:var(--hot);font-size:clamp(56px,8.6vw,150px);pointer-events:none;white-space:nowrap}
 .hcount{position:absolute;left:var(--pad);bottom:30px;color:var(--dim)}
 .hbar{position:absolute;left:var(--pad);right:var(--pad);bottom:20px;height:2px;background:var(--line)}
@@ -308,7 +310,7 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
   .hintro{width:auto;padding:0 var(--pad) 40px}
   .hintro .hint:last-child{display:none}
   .hpanel .media{order:-1}
-  .hpanel .media img,.hpanel .media video{max-height:none;max-width:100%;width:100%;height:auto}
+  .hpanel .media img,.hpanel .media img.yt,.hpanel .media video{max-height:none;max-width:100%;width:100%;height:auto}
   .hpanel .big{position:static;display:block;margin:-.3em 0 0;font-size:clamp(36px,11vw,64px)!important;white-space:normal}
   .hpanel dl{grid-template-columns:1fr 1fr}
   .hcount,.hbar{display:none}
@@ -457,11 +459,11 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
       <div class="htrack" id="htrack">
         <div class="hpanel hintro">
           <h2 class="mega split" id="work-title">Selected<span class="dot">.</span></h2>
-          <p class="mono hint">[ eight pieces / video first / five words each ]</p>
+          <p class="mono hint">[ nine pieces / video first / five words each ]</p>
           <p class="mono hint">keep scrolling, it moves sideways →</p>
         </div>
       </div>
-      <div class="hcount mono" id="hcount">00 / 08</div>
+      <div class="hcount mono" id="hcount">00 / 09</div>
       <div class="hbar" aria-hidden="true"><i id="hbar"></i></div>
     </div>
   </section>
@@ -564,7 +566,7 @@ const SERIES = [
   ['Extended Archive', 'Posters & client work'],
 ];
 const WORKS = [
-  // slug, title, medium, series, width, height[, video]
+  // slug, title, medium, series, width, height[, video: an .mp4 path, or yt:<YouTube id> with the still in art/]
   ['scorch','Scorch','Digital Collage / Portrait',0,1086,1448],
   ['neon-rupture','Neon Rupture','Digital Collage / Portrait',0,1050,1489],
   ['untitled-i','Untitled I','Distressed Photo',0,1740,2000],
@@ -583,6 +585,8 @@ const WORKS = [
   ['mikany','Mikany','Poster / Typography',3,1294,2000],
   ['loud-geometry','Loud Geometry','Poster / Event Design',3,1214,1876],
   ['liquid-chrome','Liquid Chrome','Motion / 3D',3,1440,810,'motion/liquid-chrome.mp4'],
+  ['luck','Luck','Video Edit',3,936,526,'yt:27_acp7ebK4'],
+  ['apple','Apple','Motion / Ad Concept',3,1192,670,'yt:Akcp6IzgnQo'],
   ['mascot','5W4U Mascot','Motion / Character',3,1920,1080,'motion/mascot.mp4'],
   ['signal-loop','Signal Loop','Motion / Type',3,1440,810,'motion/signal-loop.mp4'],
   ['wordmark','Wordmark','Motion / Ident',3,1440,810,'motion/wordmark.mp4'],
@@ -605,7 +609,7 @@ const FIVE = {
   'yellow-jacket': 'red hair, yellow jacket, dissolving', 'che': 'green ink, a scope, lilies', 'angel': 'paper wings on cracked newsprint',
   'skate': 'ollie, gold grain, one word',
   'wordmark': 'the name, poured, snapping back',
-  'liquid-chrome': 'pink glass melting into chrome', 'mascot': 'kid lands, then letters build',
+  'liquid-chrome': 'pink glass melting into chrome', 'luck': 'purple light, bucket hat, luck', 'apple': 'your whole health, one spiral', 'mascot': 'kid lands, then letters build',
 };
 // One sentence on how each piece was made, shown in the viewer.
 const NOTES = {
@@ -634,20 +638,22 @@ const NOTES = {
   'angel': 'A kneeling figure given butterfly wings, printed over cracked newsprint and bleached to sepia.',
   'skate': 'A skate photo pushed into gold grain and burnt paper, one word set under the board.',
   'liquid-chrome': 'Eight seconds of chrome and pink glass folding through itself, cut to loop.',
+  'luck': 'A 99-second edit in heavy purple and magenta, framed like worn film.',
+  'apple': 'An 18-second ad concept for Apple Health: glass cards, pink tiles and phones moving through one white space.',
   'mascot': 'The 5W4U mascot drops onto the first letter and the rest of the logo builds underneath.',
   'wordmark': 'The 5words4u wordmark as a six-second ident: the letters pour sideways and snap back, red bleeding through the white.',
 };
-WORKS.forEach(w => { w.five = FIVE[w.slug] || w.cat; w.note = NOTES[w.slug] || ''; });
+WORKS.forEach(w => { if (w.video?.startsWith('yt:')) { w.yt = w.video.slice(3); w.video = ''; } w.five = FIVE[w.slug] || w.cat; w.note = NOTES[w.slug] || ''; });
 const HERO = ['neon-rupture','scorch','profusion','crimson','untitled-i','mikany','heat-check'];
-const FEATURED = ['liquid-chrome','mascot','wordmark','signal-loop','scorch','profusion','crimson','mikany'];
+const FEATURED = ['liquid-chrome','luck','wordmark','apple','mascot','scorch','profusion','crimson','mikany'];
 const REEL = [
   // id, title, medium, poster, seconds[, wide]. Loops are always wide; four columns, so keep the rows adding up.
-  ['8WcStvUz9wU','Fade','Music Video','',91,1],
-  ['Akcp6IzgnQo','Apple','Ad Concept / Motion','',18,1],
-  ['ml2N6OHfmZQ',"Lucifer's Favorite Color",'Edit','',32],
-  ['18iRxq6-Caw','Ref: Osamason','Edit','',26],
+  ['27_acp7ebK4','Luck','Video Edit','art/full/luck.webp',99,1],
+  ['Akcp6IzgnQo','Apple','Ad Concept / Motion','art/full/apple.webp',18,1],
+  ['8WcStvUz9wU','Fade','Music Video','',91],
   ['JloWNZAzWF0','Chicken','Edit','',24],
-  ['27_acp7ebK4','Luck','Edit','',99],
+  ['18iRxq6-Caw','Ref: Osamason','Edit','',26],
+  ['ml2N6OHfmZQ',"Lucifer's Favorite Color",'Edit','https://i.ytimg.com/vi/ml2N6OHfmZQ/hq1.jpg',32],
   ['loop:motion/liquid-chrome.mp4','Liquid Chrome','Motion / 3D','art/thumb/liquid-chrome.webp',8],
   ['loop:motion/wordmark.mp4','Wordmark','Motion / Ident','art/thumb/wordmark.webp',6],
   ['loop:motion/tfc.mp4','TFC','Logo Animation','art/thumb/tfc.webp',3],
@@ -792,7 +798,7 @@ FEATURED.map(bySlug).forEach((w, k) => {
   if (w.video) { i = el('video'); Object.assign(i, {muted: true, loop: true, playsInline: true, preload: 'none', poster: `art/thumb/${w.slug}.webp`}); i.dataset.src = w.video; i.setAttribute('aria-label', `${w.title}, ${w.cat}`); }
   else { i = img(w, 'full'); i.srcset = `art/thumb/${w.slug}.webp ${Math.min(900, w.w)}w, art/full/${w.slug}.webp ${w.w}w`; i.sizes = '(max-width:900px) 100vw, 46vw'; }
   i.style.aspectRatio = `${w.w} / ${w.h}`; i.dataset.ratio = w.w / w.h;
-  b.append(i); b.addEventListener('click', () => openWork(w.i));
+  b.append(i); if (w.yt) { i.classList.add('yt'); b.append(el('span', 'play', '[ ▶ PLAY ]')); } b.addEventListener('click', () => openWork(w.i));
   media.append(b, el('span', 'mega big', w.title)); media.lastChild.setAttribute('aria-hidden', 'true');
   p.append(dl, media); htrack.append(p);
 });
@@ -891,7 +897,7 @@ function shardOf(im) { // a random 4 or 5 point polygon over the image, in image
   return pts;
 }
 async function shuffle() {
-  const pick = WORKS.filter(w => !w.video).sort(() => Math.random() - .5).slice(0, 5);
+  const pick = WORKS.filter(w => !w.video && !w.yt).sort(() => Math.random() - .5).slice(0, 5);
   const ims = await Promise.all(pick.map(loadThumb));
   pieces = pick.map((w, k) => { const im = ims[k]; if (!im) return null; return {w, im, pts: shardOf(im), x: LW * (.22 + Math.random() * .56), y: LH * (.2 + Math.random() * .6), s: LW * (.45 + Math.random() * .3) / im.width, rot: (Math.random() - .5) * .9}; }).filter(Boolean);
   sel = pieces.length - 1; draw(); Sound.note(3 + Math.floor(Math.random() * 4));
@@ -1016,20 +1022,22 @@ function fracture(node) {
     anims.at(-1).finished.then(() => { anims.forEach(a => a.effect.target.remove()); if (node.isConnected) { node.style.opacity = ''; Sound.snap(); } });
   });
 }
+const player = (yt, title) => { const n = el('iframe'); n.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`; n.title = title; n.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; n.allowFullscreen = true; return n; };
 function openWork(i) {
   current = (i + ORDER.length) % ORDER.length;
   const w = ORDER[current];
   let node;
-  if (w.video) { node = el('video'); Object.assign(node, {src: w.video, controls: true, loop: true, autoplay: true, muted: true, playsInline: true}); }
+  if (w.yt) node = player(w.yt, w.title);
+  else if (w.video) { node = el('video'); Object.assign(node, {src: w.video, controls: true, loop: true, autoplay: true, muted: true, playsInline: true}); }
   else { node = img(w, 'full', false); node.dataset.cur = 'Zoom'; }
   show(`File ${w.file} / ${SERIES[w.series][0]}`, w.title, `“${w.five}” / ${w.cat}`, w.note, node, true);
-  if (!w.video) fracture(node);
+  if (!w.video && !w.yt) fracture(node);
   track('portfolio_artwork_open', {artwork_title: w.title});
 }
 function openVideo(title, cat, src, yt) {
   current = -1;
   let node;
-  if (yt) { node = el('iframe'); node.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`; node.title = title; node.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; node.allowFullscreen = true; }
+  if (yt) node = player(yt, title);
   else { node = el('video'); Object.assign(node, {src, controls: true, autoplay: true, playsInline: true}); node.addEventListener('error', () => stage.replaceChildren(el('p', 'mono', 'This video could not load.')), {once: true}); }
   show('Motion', title, cat, '', node, false);
   track('portfolio_video_open', {video_title: title});
@@ -1187,7 +1195,7 @@ function layoutH() {
   if (mobile()) { hw.style.height = ''; htrack.style.transform = ''; hspan = 0; return; }
   // Portrait pieces fill 76vh; anything wider than the 46vw column fills the width instead.
   const limit = (innerWidth * .46) / (innerHeight * .76);
-  htrack.querySelectorAll('.media img').forEach(i => i.classList.toggle('wide', +i.dataset.ratio > limit));
+  htrack.querySelectorAll('.media img:not(.yt)').forEach(i => i.classList.toggle('wide', +i.dataset.ratio > limit));
   // A long title must not run under the next panel: shrink it to its own media plus a little.
   htrack.querySelectorAll('.media').forEach(m => { const b = m.querySelector('.big'), allow = m.getBoundingClientRect().width + innerWidth * .05, w = b.getBoundingClientRect().width; if (w > allow) b.style.fontSize = (parseFloat(getComputedStyle(b).fontSize) * allow / w).toFixed(1) + 'px'; });
   hstops = [...htrack.querySelectorAll('article')].map(p => p.offsetLeft);
