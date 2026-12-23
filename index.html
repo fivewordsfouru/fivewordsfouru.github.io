@@ -1172,7 +1172,9 @@ $('#fiveCopy').addEventListener('click', async () => {
 });
 
 // Reveals.
-new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); htrack.classList.add('live'); htrack.querySelectorAll('video').forEach(v => { v.src = v.dataset.src; if (!reduce) v.play().catch(() => {}); }); } }, {rootMargin: '100%'}).observe($('#work'));
+// A video on the Selected track plays only while some of it is on screen. Never observed under reduced motion, so there it stays on its poster.
+const onScreen = new IntersectionObserver(es => es.forEach(({isIntersecting, target}) => { if (isIntersecting) target.play().catch(() => {}); else target.pause(); }));
+new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); htrack.classList.add('live'); htrack.querySelectorAll('video').forEach(v => { v.src = v.dataset.src; if (!reduce) onScreen.observe(v); }); } }, {rootMargin: '100%'}).observe($('#work'));
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12, rootMargin: '0px 0px -6% 0px'});
   $$('.reveal,.split').forEach(n => io.observe(n));
