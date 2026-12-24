@@ -425,7 +425,7 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
   <nav class="pill" aria-label="Main">
     <a href="#series">Series</a><a href="#work">Work</a><a href="#motion">Motion</a><a href="#archive">Archive</a><a href="#lab">Lab</a><a href="#info">Info</a>
   </nav>
-  <div class="right"><button class="snd" type="button" id="snd" aria-pressed="false" aria-label="Sound effects"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="sndLabel">Sound off</span></button><a class="br" href="#contact">Contact</a></div>
+  <div class="right"><button class="snd" type="button" id="snd" aria-pressed="true" aria-label="Sound effects"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="sndLabel">Sound on</span></button><a class="br" href="#contact">Contact</a></div>
 </header>
 
 <main id="top">
@@ -435,7 +435,7 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
       <h1 class="mega" id="name"><span>William</span><span>Schiesser<span class="dot">.</span></span></h1>
       <span class="chip sub">5W4U · motion, digital art &amp; graphic design</span>
       <svg class="sticker" viewBox="0 0 1503.25 920.64" aria-hidden="true"><use href="#logo"/></svg>
-      <div><a class="br enter" href="#series" id="enter">Enter with sound ♪</a></div>
+      <div><a class="br enter" href="#series" id="enter">Enter ♪</a></div>
       <a class="mono quiet" href="#series">[ or just scroll ]</a>
     </div>
     <span class="mono corner l">[ New Jersey ]</span>
@@ -678,12 +678,14 @@ const img = (w, size = 'thumb', lazy = true) => { const i = new Image(w.w, w.h);
 const fmt = s => s >= 60 ? `${Math.floor(s / 60)}:${pad(Math.round(s % 60))}` : `${Math.round(s)} s`;
 
 // Sound: everything is synthesized live with Web Audio, so there is nothing to download.
-// Off until the visitor opts in. One master bus with a compressor, a generated reverb and
-// a quiet room tone while sound is on. Every sound is short; nothing drones with the scroll.
+// On unless the visitor turned it off, which is remembered. One master bus with a compressor and
+// a generated reverb. Every sound is short: nothing plays in the background.
 const Sound = (() => {
-  let ctx, master, conv, on = false, last = 0, amb = null;
+  let ctx, master, conv, on = localStorage.getItem('snd') !== 'off', last = 0, tuned = false;
   const scale = [0, 3, 5, 7, 10, 12, 15, 17]; // minor pentatonic: any order sounds musical
   const white = sec => { const len = Math.ceil(ctx.sampleRate * sec), b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; return b; };
+  // Not live until the browser lets audio run, so blocked sounds are dropped, not queued up to blare all at once.
+  const live = () => on && ctx?.state === 'running';
   function init() {
     ctx = new AudioContext();
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.connect(ctx.destination);
@@ -691,6 +693,7 @@ const Sound = (() => {
     const len = ctx.sampleRate * 1.8, ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.6; }
     conv = ctx.createConvolver(); conv.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .3; conv.connect(wet).connect(master);
+    ctx.onstatechange = () => { if (live() && !tuned) { tuned = true; api.tune(); } };
     document.addEventListener('visibilitychange', () => { if (!on) return; document.hidden ? ctx.suspend() : ctx.resume(); });
   }
   function env(node, vol, t, a, dur, send = .5) {
@@ -707,36 +710,27 @@ const Sound = (() => {
     f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur); src.connect(f); env(f, vol, t, o.a || .004, dur, o.send); src.start(t);
   }
   const gate = ms => { const now = performance.now(); if (now - last < ms) return false; last = now; return true; };
-  function ambientOn() {
-    if (amb) return; const t = ctx.currentTime;
-    const g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.05, t + 3);
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220; lp.connect(g).connect(master);
-    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(); o1.frequency.value = 55; o2.type = 'triangle'; o2.frequency.value = 55.5; o1.connect(lp); o2.connect(lp); o1.start(); o2.start();
-    const n = ctx.createBufferSource(); n.buffer = white(2); n.loop = true;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = .4;
-    const ng = ctx.createGain(); ng.gain.setValueAtTime(.0001, t); ng.gain.exponentialRampToValueAtTime(.012, t + 3); n.connect(bp).connect(ng).connect(master); n.start();
-    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .06; lg.gain.value = 180; lfo.connect(lg).connect(bp.frequency); lfo.start();
-    amb = { stop() { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(.0001, t, .3); ng.gain.cancelScheduledValues(t); ng.gain.setTargetAtTime(.0001, t, .3); setTimeout(() => { o1.stop(); o2.stop(); n.stop(); lfo.stop(); }, 1500); } };
-  }
-  return {
+  const api = {
     get on() { return on; },
     set(v) {
-      on = v; sessionStorage.setItem('snd', v ? '1' : '');
-      if (on) { ctx || init(); ctx.resume(); ambientOn(); }
-      else if (ctx) { amb?.stop(); amb = null; }
-      $('#snd').setAttribute('aria-pressed', on); $('#sndLabel').textContent = on ? 'Sound on' : 'Sound off';
+      on = v; tuned = false; localStorage.setItem('snd', v ? 'on' : 'off');
+      if (on) this.start(); else ctx?.suspend();
+      this.label();
     },
-    note(n, vol = .05) { if (!on || !gate(35)) return; const f = 220 * 2 ** (scale[((n % 8) + 8) % 8] / 12); tone(f, .55, 'triangle', vol, {detune: -5, send: .7}); tone(f, .45, 'sine', vol * .6, {detune: 6, send: .7}); },
-    tick() { if (!on || !gate(35)) return; noise(.03, 5000, 2500, .035, 1.5); tone(2600 + Math.random() * 400, .02, 'sine', .015, {send: 0}); },
-    click() { if (!on) return; noise(.015, 2200, 700, .14, 1.2, {send: 0}); tone(180, .06, 'sine', .12, {drop: 70, send: 0}); },
-    hit() { if (!on) return; tone(150, .28, 'sine', .25, {drop: 48, a: .002}); noise(.02, 3500, 900, .06, .8, {send: 0}); },
-    snap() { if (!on) return; noise(.07, 2400, 300, .14, .9); tone(110, .22, 'sine', .22, {drop: 40}); },
-    whoosh() { if (on) noise(.5, 250, 5500, .05, 1, {a: .12}); },
-    hiss(d = .4) { if (!on) return; noise(d, 3000, 1200, .09, .4, {a: .01}); tone(130, .14, 'sine', .14, {drop: 45}); },
-    zap() { if (on) noise(.045, 3200, 700, .028, 1.2, {send: 0}); },
-    tune() { if (!on) return; noise(.55, 400, 6000, .06, .6, {a: .05}); tone(320, .4, 'sine', .04, {drop: 1300}); },
-    arp() { if (!on) return; [0, 2, 4, 7].forEach((n, k) => setTimeout(() => { last = 0; this.note(n, .06); }, k * 95)); },
+    start() { if (!on || live()) return; ctx || init(); ctx.resume(); },
+    label() { $('#snd').setAttribute('aria-pressed', on); $('#sndLabel').textContent = on ? 'Sound on' : 'Sound off'; },
+    note(n, vol = .05) { if (!live() || !gate(35)) return; const f = 220 * 2 ** (scale[((n % 8) + 8) % 8] / 12); tone(f, .55, 'triangle', vol, {detune: -5, send: .7}); tone(f, .45, 'sine', vol * .6, {detune: 6, send: .7}); },
+    tick() { if (!live() || !gate(35)) return; noise(.03, 5000, 2500, .035, 1.5); tone(2600 + Math.random() * 400, .02, 'sine', .015, {send: 0}); },
+    click() { if (!live()) return; noise(.015, 2200, 700, .14, 1.2, {send: 0}); tone(180, .06, 'sine', .12, {drop: 70, send: 0}); },
+    hit() { if (!live()) return; tone(150, .28, 'sine', .25, {drop: 48, a: .002}); noise(.02, 3500, 900, .06, .8, {send: 0}); },
+    snap() { if (!live()) return; noise(.07, 2400, 300, .14, .9); tone(110, .22, 'sine', .22, {drop: 40}); },
+    whoosh() { if (live()) noise(.5, 250, 5500, .05, 1, {a: .12}); },
+    hiss(d = .4) { if (!live()) return; noise(d, 3000, 1200, .09, .4, {a: .01}); tone(130, .14, 'sine', .14, {drop: 45}); },
+    zap() { if (live()) noise(.045, 3200, 700, .028, 1.2, {send: 0}); },
+    tune() { if (!live()) return; noise(.55, 400, 6000, .06, .6, {a: .05}); tone(320, .4, 'sine', .04, {drop: 1300}); },
+    arp() { if (!live()) return; [0, 2, 4, 7].forEach((n, k) => setTimeout(() => { last = 0; this.note(n, .06); }, k * 95)); },
   };
+  return api;
 })();
 
 // Hero: art shards pulsing like an equalizer. Each has a depth, so the mouse and the scroll move them apart.
@@ -751,7 +745,7 @@ HERO.map(bySlug).forEach((w, n) => {
   caps.append(b);
 });
 $$('#name > span').forEach(s => s.dataset.t = s.textContent);
-// The signal glitches once, when you arrive, and once more if you enter with sound.
+// The signal glitches once, when you arrive, and once more if you press Enter.
 function glitch() { if (reduce || name.classList.contains('glitch')) return; name.classList.add('glitch'); Sound.zap(); setTimeout(() => name.classList.remove('glitch'), 440); }
 setTimeout(glitch, 1700);
 
@@ -1059,13 +1053,11 @@ addEventListener('keydown', e => {
 document.querySelectorAll('a[href*="instagram.com"]').forEach(a => a.addEventListener('click', () => track('portfolio_instagram_click', {})));
 
 // Sound hooks: one delegated listener each, so every link and button gets a voice.
-$('#snd').addEventListener('click', () => { Sound.set(!Sound.on); if (Sound.on) Sound.tune(); });
-$('#enter').addEventListener('click', () => { Sound.set(true); Sound.tune(); glitch(); });
-if (sessionStorage.getItem('snd')) {
-  // Sound was on earlier this visit: show it as on and resume on the first gesture (browsers need one).
-  $('#snd').setAttribute('aria-pressed', 'true'); $('#sndLabel').textContent = 'Sound on';
-  const arm = () => Sound.set(true); addEventListener('pointerdown', arm, {once: true}); addEventListener('keydown', arm, {once: true});
-}
+$('#snd').addEventListener('click', () => { Sound.set(!Sound.on); });
+$('#enter').addEventListener('click', glitch);
+// Sound starts by itself where the browser allows it. Most hold audio until the first click, tap or key, so that starts it too.
+Sound.label(); Sound.start();
+['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(n => addEventListener(n, e => { if (!e.target.closest?.('#snd')) Sound.start(); }, {capture: true, passive: true}));
 let hovered;
 document.addEventListener('pointerover', e => {
   const t = e.target.closest('a,button'); if (t === hovered) return; hovered = t; if (!t) return;
