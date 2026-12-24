@@ -87,13 +87,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* --h is a number: the shard's full height as a percentage of the band. The pulse scales the shard (--k) and the image
    inside scales back by the same amount, so nothing changes layout and no image is re-rendered per frame. */
 .cap{flex:1;height:calc(var(--h,70) * 1%);clip-path:polygon(var(--shape));overflow:hidden;position:relative;transition:flex .5s cubic-bezier(.2,.8,.2,1);animation:eq var(--t,2.6s) ease-in-out var(--d,0s) infinite alternate;transform:translate(calc(var(--mx,0px) * var(--z,1)),calc((var(--my,0px) + var(--sy,0px)) * var(--z,1))) scaleY(var(--k))}
-.cap img{position:absolute;left:0;top:50%;width:100%;height:calc(var(--h,70) * .62svh);object-fit:cover;transform:translateY(-50%) scaleY(calc(1 / var(--k)));opacity:.42;transition:opacity .4s}
-/* One muted clip runs across all seven shards; pointing at a shard lifts it off the artwork underneath. */
-.cap canvas{position:absolute;left:0;top:50%;width:100%;height:calc(var(--h,70) * .62svh);transform:translateY(-50%) scaleY(calc(1 / var(--k)));opacity:0;transition:opacity .4s}
-#heroClip{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none} /* drawn on the shards; kept rendered, since some phones stop decoding a hidden video */
-.caps.live .cap img{opacity:0}.caps.live .cap canvas{opacity:.72}
-.caps.live .cap:hover img,.caps.live .cap:focus-visible img{opacity:1}
-.caps.live .cap:hover canvas,.caps.live .cap:focus-visible canvas{opacity:0}
+.cap img{position:absolute;left:0;top:50%;width:100%;height:calc(var(--h,70) * .62svh);object-fit:cover;transform:translateY(-50%) scaleY(calc(1 / var(--k)));opacity:.62;transition:opacity .4s}
+/* Every so often a shard changes channel to another artwork. */
+.cap.flip img{animation:flip .36s steps(4) both}
+@keyframes flip{0%{opacity:0;translate:0 -14px}35%{opacity:.9;translate:0 8px}65%{opacity:.2;translate:0 -4px}100%{translate:none}}
 .cap:hover,.cap:focus-visible{flex:2.2;animation-play-state:paused}
 .cap:hover img,.cap:focus-visible img{opacity:1}
 @keyframes eq{0%{--k:.62}100%{--k:1}}
@@ -296,7 +293,7 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
   .nav .pill a{padding:8px 8px;font-size:12px}
   .hero{min-height:86svh;padding:92px var(--pad) 24px}
   .caps{left:10px;right:10px;top:14%;height:54svh}
-  .cap img,.cap canvas{height:calc(var(--h,70) * .54svh)}
+  .cap img{height:calc(var(--h,70) * .54svh)}
   .cap:nth-child(n+6){display:none}
   .hero h1{font-size:clamp(64px,18vw,250px)}
   .hero .sub{margin-top:14px}.hero .enter{margin-top:18px}
@@ -430,7 +427,6 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
 <main id="top">
   <section class="hero" aria-label="Intro">
     <div class="caps" id="caps"></div>
-    <video id="heroClip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <div class="hero-type">
       <h1 class="mega" id="name"><span>William</span><span>Schiesser<span class="dot">.</span></span></h1>
       <span class="chip sub">5W4U · motion, digital art &amp; graphic design</span>
@@ -449,11 +445,11 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
       <div class="htrack" id="htrack">
         <div class="hpanel hintro">
           <h2 class="mega split" id="work-title">Selected<span class="dot">.</span></h2>
-          <p class="mono hint">[ seven pieces / video first / five words each ]</p>
+          <p class="mono hint">[ eight pieces / stills and video / five words each ]</p>
           <p class="mono hint">keep scrolling, it moves sideways →</p>
         </div>
       </div>
-      <div class="hcount mono" id="hcount">00 / 07</div>
+      <div class="hcount mono" id="hcount">00 / 08</div>
       <div class="hbar" aria-hidden="true"><i id="hbar"></i></div>
     </div>
   </section>
@@ -650,9 +646,11 @@ const NOTES = {
   'wordmark': 'The 5words4u wordmark as a six-second ident: the letters pour sideways and snap back, red bleeding through the white.',
 };
 WORKS.forEach(w => { if (w.video?.startsWith('yt:')) { w.yt = w.video.slice(3); w.video = ''; } w.five = FIVE[w.slug] || w.cat; w.note = NOTES[w.slug] || ''; });
-const HERO = ['neon-rupture','scorch','profusion','crimson','untitled-i','mikany','heat-check'];
-// The clips in Selected are not repeated in Motion, and Archive lists only the stills.
-const FEATURED = ['luck','fade','liquid-chrome','apple','scorch','profusion','mikany'];
+// The seven shards in the opening, and what each one flips to.
+const HERO = ['neon-rupture','scorch','yellow-jacket','crimson','untitled-i','mikany','heat-check'];
+const HERO_B = ['violet-haze','che','midnight-velocity','black-ops','skate','pink-static','loud-geometry'];
+// Selected alternates stills and video. Its clips are not repeated in Motion, and Archive lists only the stills.
+const FEATURED = ['scorch','luck','profusion','fade','mikany','apple','crimson','liquid-chrome'];
 const BIG = ['chicken','osamason','lucifer','wordmark','mascot','signal-loop']; // half-width in Motion; the rest are thirds
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -698,15 +696,16 @@ const Sound = (() => {
     env(osc, vol, t, o.a || .004, dur, o.send); osc.start(t); osc.stop(t + dur + .05);
   }
   function noise(dur, from, to, vol, q = 1, o = {}) {
-    const t = ctx.currentTime, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(); src.buffer = white(dur); f.type = 'bandpass'; f.Q.value = q;
+    const t = ctx.currentTime + (o.at || 0), src = ctx.createBufferSource(), f = ctx.createBiquadFilter(); src.buffer = white(dur); f.type = 'bandpass'; f.Q.value = q;
     f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur); src.connect(f); env(f, vol, t, o.a || .004, dur, o.send); src.start(t);
   }
   const gate = ms => { const now = performance.now(); if (now - last < ms) return false; last = now; return true; };
   const api = {
     get on() { return on; },
     set(v) {
+      if (!v) this.bye();
       on = v; localStorage.setItem('snd', v ? 'on' : 'off');
-      if (on) this.start().then(() => this.five()); else ctx?.suspend();
+      if (on) this.start().then(() => this.five()); else setTimeout(() => { if (!on) ctx?.suspend(); }, 320);
       this.label();
     },
     // Resolves once audio really runs, so a sound can wait for the click that unlocked it.
@@ -722,6 +721,21 @@ const Sound = (() => {
     // A video opens like a tape going in: the clunk, then the tube warming up.
     tape() { if (!live()) return; noise(.05, 1400, 350, .4, .9, {send: .2}); tone(95, .2, 'sine', .4, {drop: 45}); tone(220, .5, 'triangle', .1, {drop: 660, a: .16, at: .07}); },
     close() { if (!live()) return; noise(.28, 4200, 220, .22, 1, {a: .02}); tone(240, .2, 'sine', .16, {drop: 70}); },
+    // Selected: a still arrives with a camera shutter, a video with a projector clack.
+    shutter() { if (!live()) return; noise(.025, 4500, 2200, .4, 1.2, {send: .2}); noise(.035, 2600, 900, .36, 1, {at: .065, send: .3}); },
+    clack() { if (!live()) return; [0, .075].forEach(at => { noise(.03, 1300, 400, .28, 1, {at, send: .2}); tone(150, .08, 'sine', .16, {at, drop: 70, send: 0}); }); },
+    // A section lands: a low thump and two notes, its own pair each time.
+    land(n) { if (!live()) return; tone(92, .32, 'sine', .34, {drop: 42}); [0, 2].forEach((d, k) => tone(220 * 2 ** (scale[(n + d) % 8] / 12), 1, 'triangle', .09, {at: .05 + k * .09, send: .9})); },
+    chirp() { if (!live() || !gate(60)) return; tone(620, .05, 'triangle', .07, {drop: 880, send: .2}); tone(930, .06, 'triangle', .06, {at: .055, drop: 1240, send: .3}); },
+    boing() { if (!live() || !gate(200)) return; tone(170, .16, 'sine', .17, {drop: 480}); tone(480, .24, 'sine', .14, {at: .13, drop: 230}); },
+    zoom(up) { if (live()) tone(up ? 260 : 620, .22, 'triangle', .16, {drop: up ? 620 : 260, a: .02}); },
+    grab() { if (live()) noise(.06, 900, 3000, .6, .8, {send: .2}); },
+    drop() { if (!live()) return; noise(.05, 1800, 400, .3, .8, {send: .2}); tone(130, .1, 'sine', .24, {drop: 60, send: 0}); },
+    riffle() { if (!live()) return; for (let k = 0; k < 5; k++) noise(.05, 1500 + k * 350, 4200, .17, .8, {at: k * .06, send: .2}); },
+    print() { if (!live()) return; for (let k = 0; k < 7; k++) noise(.035, 2000 + (k % 2) * 900, 1300, .1, 2, {at: k * .055, send: .1}); tone(140, .25, 'sine', .24, {at: .42, drop: 50}); },
+    key() { if (!live() || !gate(25)) return; noise(.014, 3600, 1500, .4, 1, {send: .1}); tone(210, .03, 'sine', .14, {drop: 120, send: 0}); },
+    power() { if (!live()) return; noise(.05, 3000, 600, .34, .8); tone(1500, .55, 'sine', .24, {drop: 45}); },
+    bye() { if (!live()) return; tone(440, .14, 'triangle', .16, {drop: 330, send: 0}); tone(262, .18, 'triangle', .16, {at: .1, drop: 130, send: 0}); },
     hiss(d = .4) { if (!live()) return; noise(d, 3000, 1200, .2, .4, {a: .01}); tone(130, .14, 'sine', .24, {drop: 45}); },
     zap() { if (live()) noise(.045, 3200, 700, .06, 1.2, {send: 0}); },
     // The signature: five notes, one for each word.
@@ -734,30 +748,25 @@ const Sound = (() => {
 const caps = $('#caps'), hero = $('.hero'), heroType = $('.hero-type'), name = $('#name');
 const SHARDS = ['24% 0,100% 3%,78% 100%,0 95%','32% 2%,97% 0,70% 100%,0 100%','20% 0,100% 0,82% 97%,0 100%','27% 4%,100% 0,75% 100%,3% 93%','22% 0,94% 5%,77% 100%,0 98%','30% 0,100% 2%,72% 96%,0 100%','18% 3%,100% 0,84% 100%,0 95%'];
 const DEPTH = [1.3, .7, 1.1, .5, .9, 1.4, .6];
+const dressCap = (b, i, w) => { b.w = w; b.setAttribute('aria-label', `Open ${w.title}`); i.alt = `${w.title}, ${w.cat}`; i.srcset = `art/small/${w.slug}.webp 480w, art/thumb/${w.slug}.webp 900w`; };
 HERO.map(bySlug).forEach((w, n) => {
-  const b = el('button', 'cap'); b.type = 'button'; b.setAttribute('aria-label', `Open ${w.title}`); b.dataset.cur = 'View';
+  const b = el('button', 'cap'); b.type = 'button'; b.dataset.cur = 'View';
   b.style.cssText = `--h:${[78,92,64,100,70,86,60][n]};--d:${-n * .37}s;--t:${2.2 + (n % 3) * .4}s;--shape:${SHARDS[n]};--z:${DEPTH[n]}`;
-  const i = img(w, 'small', n > 4); i.srcset = `art/small/${w.slug}.webp 480w, art/thumb/${w.slug}.webp 900w`; i.sizes = '(max-width:900px) 20vw, 24vw'; if (n < 5) i.fetchPriority = 'high';
-  b.append(i, el('canvas')); b.addEventListener('click', () => openWork(w.i));
+  const i = img(w, 'small', n > 4); i.sizes = '(max-width:900px) 20vw, 24vw'; dressCap(b, i, w); if (n < 5) i.fetchPriority = 'high';
+  b.append(i); b.addEventListener('click', () => openWork(b.w.i));
   caps.append(b);
 });
-// The clip starts after the page has loaded, and each shard shows its own slice of it. Without it (reduced motion, no autoplay) the stills stay.
+// One shard at a time, never the one being pointed at, and only while the opening is on screen. The next picture is ready before it cuts in.
 if (!reduce) {
-  const clip = $('#heroClip'), views = [...caps.children].map((b, n) => ({b, n, c: b.lastChild, x: b.lastChild.getContext('2d')}));
-  let raf = 0, at = -1;
-  const slice = () => {
-    raf = requestAnimationFrame(slice); if (clip.currentTime === at || clip.readyState < 2) return; at = clip.currentTime;
-    const seen = views.filter(v => v.b.offsetWidth), bw = caps.clientWidth, bh = caps.clientHeight, k = Math.max(bw / clip.videoWidth, bh / clip.videoHeight);
-    const ox = (clip.videoWidth - bw / k) / 2;
-    seen.forEach(({b, n, c, x}) => {
-      const w = bw / seen.length, h = bh * [78,92,64,100,70,86,60][n] / 100, cw = Math.round(w / 2), ch = Math.round(h / 2);
-      if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
-      x.drawImage(clip, ox + n * w / k, (clip.videoHeight - h / k) / 2, w / k, h / k, 0, 0, cw, ch);
-    });
-    caps.classList.add('live');
-  };
-  const watch = () => { clip.src = 'motion/hero.mp4'; new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { clip.play().catch(() => {}); slice(); } else clip.pause(); }).observe(hero); };
-  document.readyState === 'complete' ? watch() : addEventListener('load', watch);
+  let seen = true, turn = 0; new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(hero);
+  setInterval(async () => {
+    if (!seen || document.hidden) return;
+    const n = turn++ * 3 % HERO.length, b = caps.children[n]; if (!b.offsetWidth || b.matches(':hover,:focus-visible')) return;
+    const next = bySlug(b.w.slug === HERO[n] ? HERO_B[n] : HERO[n]), pre = new Image(); pre.sizes = b.firstChild.sizes; pre.srcset = `art/small/${next.slug}.webp 480w, art/thumb/${next.slug}.webp 900w`;
+    try { await pre.decode(); } catch { return; }
+    if (b.matches(':hover,:focus-visible')) return;
+    dressCap(b, b.firstChild, next); b.classList.add('flip'); setTimeout(() => b.classList.remove('flip'), 380);
+  }, 1100);
 }
 $$('#name > span').forEach(s => s.dataset.t = s.textContent);
 // The signal glitches once, when you arrive, and once more if you press Enter.
@@ -893,11 +902,11 @@ function shardOf(im) { // a random 4 or 5 point polygon over the image, in image
   for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + Math.random() * .6, r = .55 + Math.random() * .45; pts.push([cx + Math.cos(a) * cx * r, cy + Math.sin(a) * cy * r]); }
   return pts;
 }
-async function shuffle() {
+async function shuffle(quiet) {
   const pick = [...STILLS].sort(() => Math.random() - .5).slice(0, 5);
   const ims = await Promise.all(pick.map(loadThumb));
   pieces = pick.map((w, k) => { const im = ims[k]; if (!im) return null; return {w, im, pts: shardOf(im), x: LW * (.22 + Math.random() * .56), y: LH * (.2 + Math.random() * .6), s: LW * (.45 + Math.random() * .3) / im.width, rot: (Math.random() - .5) * .9}; }).filter(Boolean);
-  sel = pieces.length - 1; draw(); Sound.note(3 + Math.floor(Math.random() * 4));
+  sel = pieces.length - 1; draw(); if (!quiet) Sound.riffle();
 }
 function draw(forExport) {
   lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.globalAlpha = 1;
@@ -943,10 +952,10 @@ lc.addEventListener('pointerdown', e => {
   const [x, y] = labPt(e), i = hitPiece(x, y);
   if (i < 0) { sel = -1; draw(); return; }
   pieces.push(...pieces.splice(i, 1)); sel = pieces.length - 1; const p = pieces[sel];
-  ld = {dx: x - p.x, dy: y - p.y}; lc.setPointerCapture(e.pointerId); lc.focus({preventScroll: true}); draw(); Sound.tick();
+  ld = {dx: x - p.x, dy: y - p.y}; lc.setPointerCapture(e.pointerId); lc.focus({preventScroll: true}); draw(); Sound.grab();
 });
 lc.addEventListener('pointermove', e => { if (!ld) return; const [x, y] = labPt(e), p = pieces[sel]; p.x = x - ld.dx; p.y = y - ld.dy; draw(); });
-lc.addEventListener('pointerup', () => { ld = null; }); lc.addEventListener('pointercancel', () => { ld = null; });
+lc.addEventListener('pointerup', () => { if (ld) Sound.drop(); ld = null; }); lc.addEventListener('pointercancel', () => { ld = null; });
 lc.addEventListener('keydown', e => {
   const n = +e.key; if (n >= 1 && n <= pieces.length) { sel = n - 1; draw(); return; }
   const p = pieces[sel]; if (!p) return; const step = e.shiftKey ? 40 : 10;
@@ -964,18 +973,18 @@ Object.entries(TONES).forEach(([k, v]) => {
   const sw = el('span', 'sw'); sw.style.background = v ? `linear-gradient(135deg,${v[0]} 50%,${v[1]} 50%)` : 'conic-gradient(#d5da40,#4691b5,#f1ede4,#d5da40)';
   l.append(r, sw, k); r.addEventListener('change', () => { tone = k; draw(); Sound.click(); }); $('#labTones').append(l);
 });
-$('#labGrain').addEventListener('input', e => { grain = e.target.value / 100 * .9; draw(); });
-$('#labWords').addEventListener('input', e => { labWords = e.target.value.trim().toUpperCase(); draw(); });
+$('#labGrain').addEventListener('input', e => { grain = e.target.value / 100 * .9; draw(); Sound.tick(); });
+$('#labWords').addEventListener('input', e => { labWords = e.target.value.trim().toUpperCase(); draw(); Sound.key(); });
 $('#labStamp').addEventListener('change', e => { stampOn = e.target.checked; draw(); Sound.click(); });
 logoImg.addEventListener('load', () => { if (pieces.length) draw(); });
-$('#labShuffle').addEventListener('click', shuffle);
+$('#labShuffle').addEventListener('click', () => shuffle());
 $('#labSave').addEventListener('click', () => {
   draw(true);
   lc.toBlob(b => { const a = el('a'); a.href = URL.createObjectURL(b); a.download = '5W4U-make-something-else.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); draw(); }, 'image/png');
-  Sound.hit(); track('portfolio_lab_export');
+  Sound.print(); track('portfolio_lab_export');
 });
 // The lab wakes up when it scrolls near; fonts first so the words set in Archivo.
-new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); document.fonts.load('italic 900 100px Archivo').catch(() => {}).then(shuffle); } }, {rootMargin: '300px'}).observe($('#lab'));
+new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); document.fonts.load('italic 900 100px Archivo').catch(() => {}).then(() => shuffle(true)); } }, {rootMargin: '300px'}).observe($('#lab'));
 
 // Two section titles arrive one letter at a time.
 $$('.split').forEach(h => {
@@ -1033,7 +1042,7 @@ function openWork(i) {
   else { Sound.whoosh(); fracture(node); track('portfolio_artwork_open', {artwork_title: w.title}); }
 }
 const zoomAt = (i, e) => { const r = stage.getBoundingClientRect(); i.style.transformOrigin = `${(clamp((e.clientX - r.left) / r.width) * 100).toFixed(1)}% ${(clamp((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`; };
-stage.addEventListener('click', e => { const i = e.target; if (i.tagName !== 'IMG') return; zoomAt(i, e); i.classList.toggle('zoomed'); i.dataset.cur = i.classList.contains('zoomed') ? 'Close' : 'Zoom'; cur.textContent = i.dataset.cur; Sound.tick(); });
+stage.addEventListener('click', e => { const i = e.target; if (i.tagName !== 'IMG') return; zoomAt(i, e); i.classList.toggle('zoomed'); i.dataset.cur = i.classList.contains('zoomed') ? 'Close' : 'Zoom'; cur.textContent = i.dataset.cur; Sound.zoom(i.classList.contains('zoomed')); });
 stage.addEventListener('pointermove', e => { const i = stage.querySelector('img.zoomed'); if (i) zoomAt(i, e); });
 $('#vClose').addEventListener('click', () => viewer.close());
 $('#vPrev').addEventListener('click', () => openWork(current - 1));
@@ -1044,7 +1053,7 @@ addEventListener('keydown', e => {
   if (!viewer.open || current < 0 || e.target.tagName === 'VIDEO') return; // on a video the arrows seek
   if (e.key === 'ArrowLeft') openWork(current - 1);
   if (e.key === 'ArrowRight') openWork(current + 1);
-  if (e.key === 'z' || e.key === 'Z') stage.querySelector('img')?.classList.toggle('zoomed');
+  if (e.key === 'z' || e.key === 'Z') { const i = stage.querySelector('img'); if (i) Sound.zoom(i.classList.toggle('zoomed')); }
 });
 document.querySelectorAll('a[href*="instagram.com"]').forEach(a => a.addEventListener('click', () => track('portfolio_instagram_click', {})));
 
@@ -1063,15 +1072,28 @@ document.addEventListener('pointerover', e => {
   if (t.classList.contains('cap')) Sound.note([...caps.children].indexOf(t));
   else if (t.closest('.row')) Sound.note($$('.row').indexOf(t.closest('.row')) % 8);
   else if (t.closest('.hpanel')) Sound.note(3 + Math.floor(Math.random() * 4));
+  else if (t.closest('.pill')) Sound.note([...t.parentNode.children].indexOf(t));
+  else if (t.closest('.gram')) Sound.note([...t.parentNode.children].indexOf(t) + 1);
+  else if (t.closest('.clip')) Sound.chirp();
   else Sound.tick();
 });
 document.addEventListener('click', e => { const t = e.target.closest('a,button'); if (!t || t.closest('[data-cur],a[href^="#"],#snd,#enter,.vbtn,#fiveForm,.knob,.tone,#labShuffle,#labSave,#fiveCopy,#labStamp')) return; Sound.hit(); });
+
+$('.sticker').addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && (e.clientX !== px || e.clientY !== py)) Sound.boing(); });
+$('.sticker').addEventListener('click', () => Sound.boing());
+// Scrolling has a voice too: each section lands once, and the last screen switches the set off. Arriving through the menu, the static already plays.
+let jumped = -9999;
+const landing = new IntersectionObserver(es => es.forEach(({isIntersecting, target}) => {
+  if (!isIntersecting) return; landing.unobserve(target); if (performance.now() - jumped < 900) return;
+  target.matches('.endcard') ? Sound.power() : Sound.land($$('main h2').indexOf(target));
+}), {threshold: .6});
+$$('main h2,.endcard').forEach(n => landing.observe(n));
 
 // TV static. Plays once as the intro, then on every jump between sections like changing channels.
 const tv = $('#static'), tvx = tv.getContext('2d'), tvImgData = tvx.createImageData(tv.width, tv.height);
 function burst(ms, then, quiet) {
   if (reduce) { then?.(); return; }
-  if (!quiet) Sound.hiss(); const t0 = performance.now(); let fired = !then;
+  if (then) jumped = performance.now(); if (!quiet) Sound.hiss(); const t0 = performance.now(); let fired = !then;
   (function frame(now) {
     const k = (now - t0) / ms, b = tvImgData.data;
     for (let i = 0; i < b.length; i += 4) { const v = Math.random() * 255 | 0; b[i] = b[i + 1] = b[i + 2] = v; b[i + 3] = 255; }
@@ -1150,7 +1172,7 @@ fiveIn.forEach((inp, k) => {
     // Spaces (typed or pasted) spill the rest into the next box.
     const [w, ...rest] = inp.value.trimStart().split(/\s+/); inp.value = w;
     const next = fiveIn[k + 1]; if (rest.length && next) { next.value = rest.join(' '); next.focus(); next.dispatchEvent(new Event('input')); }
-    fiveUpdate(); Sound.note(k);
+    fiveUpdate(); Sound.key(); Sound.note(k, .1);
   });
   inp.addEventListener('change', () => fiveUpdate(k));
 });
@@ -1191,6 +1213,11 @@ function layoutH() {
   hstops = [...htrack.querySelectorAll('article')].map(p => p.offsetLeft);
   hspan = Math.max(0, htrack.scrollWidth - innerWidth); hw.style.height = (innerHeight + hspan * PACE) + 'px';
 }
+const panelSound = k => { const w = bySlug(FEATURED[k]); if (w && performance.now() - jumped > 900) w.series < 0 ? Sound.clack() : Sound.shutter(); };
+// On a phone the pieces stack, so each one sounds as it crosses the middle of the screen.
+const mid = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !hspan) panelSound($$('.hpanel .media').indexOf(e.target)); }), {rootMargin: '-50% 0px'});
+$$('.hpanel .media').forEach(m => mid.observe(m));
+let lit = 0;
 function onScroll() {
   ticking = false;
   const y = scrollY, vh = innerHeight;
@@ -1198,13 +1225,15 @@ function onScroll() {
   if (y < vh * 1.2) { caps.style.setProperty('--sy', (y * .22).toFixed(1) + 'px'); heroType.style.transform = `translateY(${(y * .32).toFixed(1)}px)`; heroType.style.opacity = clamp(1 - y / vh * 1.3).toFixed(3); }
   if (!reduce) {
     const r = st.getBoundingClientRect();
-    st.style.setProperty('--prog', clamp((vh * .85 - r.top) / (r.height + vh * .35)));
+    const sp = clamp((vh * .85 - r.top) / (r.height + vh * .35)), now = Math.round(sp * st.children.length);
+    st.style.setProperty('--prog', sp);
+    if (now > lit && now < st.children.length && performance.now() - jumped > 900) Sound.note(now, .06); lit = now; // a note as each word lights up
   }
   if (hspan) {
     const r = hw.getBoundingClientRect(), hp = clamp(-r.top / (r.height - vh)); thx = -hp * hspan;
     if (reduce) htrack.style.transform = `translate3d(${thx.toFixed(1)}px,0,0)`;
     // Panels differ in width, so the counter goes by position.
-    const idx = hp > .995 ? N : hstops.filter(x => x < innerWidth * .3 - thx).length; if (idx !== hidx) { hidx = idx; hcount.textContent = `${pad(idx)} / ${pad(N)}`; Sound.tick(); }
+    const idx = hp > .995 ? N : hstops.filter(x => x < innerWidth * .3 - thx).length; if (idx !== hidx) { hidx = idx; hcount.textContent = `${pad(idx)} / ${pad(N)}`; panelSound(idx - 1); }
     hbar.style.transform = `scaleX(${hp.toFixed(4)})`;
   }
   let on = -1; sections.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .4) on = i; });
