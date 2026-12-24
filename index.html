@@ -88,6 +88,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    inside scales back by the same amount, so nothing changes layout and no image is re-rendered per frame. */
 .cap{flex:1;height:calc(var(--h,70) * 1%);clip-path:polygon(var(--shape));overflow:hidden;position:relative;transition:flex .5s cubic-bezier(.2,.8,.2,1);animation:eq var(--t,2.6s) ease-in-out var(--d,0s) infinite alternate;transform:translate(calc(var(--mx,0px) * var(--z,1)),calc((var(--my,0px) + var(--sy,0px)) * var(--z,1))) scaleY(var(--k))}
 .cap img{position:absolute;left:0;top:50%;width:100%;height:calc(var(--h,70) * .62svh);object-fit:cover;transform:translateY(-50%) scaleY(calc(1 / var(--k)));opacity:.42;transition:opacity .4s}
+/* One muted clip runs across all seven shards; pointing at a shard lifts it off the artwork underneath. */
+.cap canvas{position:absolute;left:0;top:50%;width:100%;height:calc(var(--h,70) * .62svh);transform:translateY(-50%) scaleY(calc(1 / var(--k)));opacity:0;transition:opacity .4s}
+#heroClip{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none} /* drawn on the shards; kept rendered, since some phones stop decoding a hidden video */
+.caps.live .cap img{opacity:0}.caps.live .cap canvas{opacity:.72}
+.caps.live .cap:hover img,.caps.live .cap:focus-visible img{opacity:1}
+.caps.live .cap:hover canvas,.caps.live .cap:focus-visible canvas{opacity:0}
 .cap:hover,.cap:focus-visible{flex:2.2;animation-play-state:paused}
 .cap:hover img,.cap:focus-visible img{opacity:1}
 @keyframes eq{0%{--k:.62}100%{--k:1}}
@@ -125,17 +131,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .statement span{opacity:clamp(.5,calc(var(--prog,1) * var(--n) - var(--i) + 1),1)}
 .statement span.hl{color:var(--hot);opacity:1}
 .trail{position:absolute;width:150px;height:auto;z-index:0;pointer-events:none;will-change:transform,opacity}
-
-/* Channel rows with the color wipe */
-.wipes{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.wipe{position:relative;border-bottom:1px solid var(--line);overflow:hidden}
-.wipe button{width:100%;display:block;padding:clamp(10px,1.6vw,22px) var(--pad)}
-.wipe .mega{font-size:clamp(44px,9.4vw,170px);white-space:nowrap;transform:translateX(var(--dx,0px))}
-.wipe .meta{position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);text-align:right;z-index:3;pointer-events:none}
-.wipe .fill{position:absolute;inset:0;background:var(--hot);color:#0b0b0b;clip-path:inset(0 calc(100% - max(var(--p),var(--s,0%))) 0 0);pointer-events:none;z-index:2;transition:--p .6s cubic-bezier(.2,.8,.2,1)}
-.wipe .fill .mega{padding:clamp(10px,1.6vw,22px) var(--pad);display:block}
-.wipe:hover .fill,.wipe:focus-within .fill{--p:100%}
-.wipe .meta .tag{background:#0b0b0b}
 
 /* Selected: a pinned track that moves sideways as you scroll down */
 .sec-title{padding:0 var(--pad);font-size:clamp(70px,12vw,210px);margin:24vh 0 6vh}
@@ -188,16 +183,19 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .peek.on{opacity:1}
 
 /* Motion: one treatment for every thumbnail, with length and medium */
-.reel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);padding:0 var(--pad)}
-.reel .loop{grid-column:span 2}
+#motion .more{padding:0 var(--pad);margin:-3vh 0 28px}.more a{text-decoration:none}
+.reel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);padding:0 var(--pad)}
+.clip{grid-column:span 2}.clip.big{grid-column:span 3}
 .clip{display:block;width:100%}
 .clip .frame{position:relative;aspect-ratio:16/9;overflow:hidden;background:#151515}
-.clip img,.clip video{width:100%;height:100%;object-fit:cover;transition:transform .35s,filter .4s;filter:grayscale(.6) contrast(1.05)}
-.clip:hover img,.clip:hover video{transform:scale(1.04);filter:none}
+.clip img,.clip video{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.clip:hover img,.clip:hover video{transform:scale(1.04)}
 .clip .play{position:absolute;left:12px;bottom:12px;padding:5px 10px;background:#0b0b0bd9;border:1px solid #ffffff2e;font:700 12px var(--mono);letter-spacing:.04em;transition:background .2s,color .2s}
 .clip:hover .play{background:var(--hot);color:#0b0b0b;border-color:var(--hot)}
 .clip .len{position:absolute;right:12px;bottom:12px;padding:5px 10px;background:#0b0b0bd9;border:1px solid #ffffff2e;font:400 12px var(--mono)}
 .clip .cap-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 4px 0}
+.clip .tag{white-space:nowrap}
+.clip .five{display:block;padding:4px 4px 0;font-size:14px;color:#d8d3c9}
 .clip b{font:900 20px/1.1 var(--sans);font-stretch:88%;text-transform:uppercase}
 
 /* Lab: five shards of the work, yours to arrange */
@@ -292,13 +290,13 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
 /* Cursor that says what a click will do */
 .cur{position:fixed;left:0;top:0;z-index:75;pointer-events:none;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--hot);color:#0b0b0b;display:grid;place-items:center;font:700 11px var(--mono);text-transform:uppercase;overflow:hidden;transition:width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1),margin .3s cubic-bezier(.2,.8,.2,1),opacity .2s;opacity:0}
 .cur.on{opacity:1}.cur.big{width:78px;height:78px;margin:-39px 0 0 -39px}
-@media (hover:none),(pointer:coarse){.cur{display:none}}
+@media (hover:none),(pointer:coarse){.cur,.desk{display:none}}
 
 @media (max-width:900px){
   .nav .pill a{padding:8px 8px;font-size:12px}
   .hero{min-height:86svh;padding:92px var(--pad) 24px}
   .caps{left:10px;right:10px;top:14%;height:54svh}
-  .cap img{height:calc(var(--h,70) * .54svh)}
+  .cap img,.cap canvas{height:calc(var(--h,70) * .54svh)}
   .cap:nth-child(n+6){display:none}
   .hero h1{font-size:clamp(64px,18vw,250px)}
   .hero .sub{margin-top:14px}.hero .enter{margin-top:18px}
@@ -318,7 +316,7 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
   .read{grid-column:1/-1}
   .row button{grid-template-columns:48px minmax(0,1fr) auto;gap:14px}.row .medium{display:none}
   .row .rt{display:block;width:48px;height:60px;object-fit:cover}
-  .reel{grid-template-columns:1fr 1fr}
+  .clip{grid-column:span 3}.clip.big{grid-column:1/-1}
   .lab{grid-template-columns:1fr}
   .labc{position:static}
   .info{grid-template-columns:1fr}
@@ -327,17 +325,18 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
   .peek{display:none}
 }
 @media (max-width:560px){
-  .logo{display:none}
   .snd #sndLabel{display:none}
-  .nav{justify-content:center;gap:8px}
+  /* Phone: the menu sits under the thumb, with every section in it */
+  .nav .pill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+  .pill a::after{display:none}
+  footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .nav .br{padding:9px 12px;font-size:12px}
-  .pill a[href="#series"],.pill a[href="#info"],.pill a[href="#lab"]{display:none}
-  .nav .pill a{padding:7px 8px;font-size:11px}
+  .nav .pill a{padding:11px 10px;font-size:13px}
   .right{gap:6px}.snd{padding:9px 8px}
-  .reel,.reel .loop{grid-template-columns:1fr;grid-column:auto}
-  .wipe .meta{display:none}
+  .clip{grid-column:1/-1}
   .facts div{grid-template-columns:1fr;gap:2px}
   .hero .corner{display:none}
+  .hero .sub{font-size:min(12px,3.05vw);white-space:nowrap}
   .hpanel dl{grid-template-columns:1fr}
   .row button{grid-template-columns:48px minmax(0,1fr);row-gap:6px}
   .row .rt{grid-row:span 2}
@@ -423,7 +422,7 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
 <header class="nav">
   <a class="logo" href="#top" aria-label="5W4U, back to top"><img src="mark.svg" width="46" height="46" alt=""></a>
   <nav class="pill" aria-label="Main">
-    <a href="#series">Series</a><a href="#work">Work</a><a href="#motion">Motion</a><a href="#archive">Archive</a><a href="#lab">Lab</a><a href="#info">Info</a>
+    <a href="#work">Work</a><a href="#motion">Motion</a><a href="#archive">Archive</a><a href="#info">Info</a><a href="#lab">Lab</a>
   </nav>
   <div class="right"><button class="snd" type="button" id="snd" aria-pressed="true" aria-label="Sound effects"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="sndLabel">Sound on</span></button><a class="br" href="#contact">Contact</a></div>
 </header>
@@ -431,12 +430,13 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
 <main id="top">
   <section class="hero" aria-label="Intro">
     <div class="caps" id="caps"></div>
+    <video id="heroClip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <div class="hero-type">
       <h1 class="mega" id="name"><span>William</span><span>Schiesser<span class="dot">.</span></span></h1>
       <span class="chip sub">5W4U · motion, digital art &amp; graphic design</span>
       <svg class="sticker" viewBox="0 0 1503.25 920.64" aria-hidden="true"><use href="#logo"/></svg>
-      <div><a class="br enter" href="#series" id="enter">Enter ♪</a></div>
-      <a class="mono quiet" href="#series">[ or just scroll ]</a>
+      <div><a class="br enter" href="#work" id="enter">Enter ♪</a></div>
+      <a class="mono quiet" href="#work">[ or just scroll ]</a>
     </div>
     <span class="mono corner l">[ New Jersey ]</span>
     <span class="mono corner r">[ 2022 to now ]</span>
@@ -444,33 +444,29 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
 
   <div class="marquee mega" aria-hidden="true"><div class="mt" id="mtrack"></div></div>
 
-  <section class="statement" aria-label="About the work">
-    <span class="label">[ 5W4U = five words for you ]</span>
-    <p id="statement">I take ordinary images and push them until they turn into <b class="hl">something else</b>. Collage, chrome, grain, graphite and motion.</p>
-  </section>
-
-  <section id="series" aria-labelledby="series-label">
-    <span class="label" id="series-label">[ channels ]</span>
-    <ul class="wipes" id="wipes"></ul>
-  </section>
-
   <section id="work" class="hwrap" aria-labelledby="work-title">
     <div class="hstick">
       <div class="htrack" id="htrack">
         <div class="hpanel hintro">
           <h2 class="mega split" id="work-title">Selected<span class="dot">.</span></h2>
-          <p class="mono hint">[ nine pieces / video first / five words each ]</p>
+          <p class="mono hint">[ seven pieces / video first / five words each ]</p>
           <p class="mono hint">keep scrolling, it moves sideways →</p>
         </div>
       </div>
-      <div class="hcount mono" id="hcount">00 / 09</div>
+      <div class="hcount mono" id="hcount">00 / 07</div>
       <div class="hbar" aria-hidden="true"><i id="hbar"></i></div>
     </div>
   </section>
 
   <section id="motion" aria-labelledby="motion-title">
     <h2 class="mega sec-title reveal" id="motion-title">Motion<span class="dot">.</span></h2>
+    <p class="mono quiet more reveal"><a href="#work">[ Fade, Luck, Apple and Liquid Chrome play in Selected ↑ ]</a></p>
     <div class="reel" id="reel"></div>
+  </section>
+
+  <section class="statement" aria-label="About the work">
+    <span class="label">[ 5W4U = five words for you ]</span>
+    <p id="statement">I take ordinary images and push them until they turn into <b class="hl">something else</b>. Collage, chrome, grain, graphite and motion.</p>
   </section>
 
   <section id="archive" aria-labelledby="archive-title">
@@ -478,24 +474,10 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
     <div class="tuner reveal">
       <button class="knob" id="knob" type="button" role="slider" aria-label="Channel" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-valuetext="All"><i class="ind"></i><span class="ticks" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i></span></button>
       <div class="tv" aria-hidden="true"><img id="tvImg" alt="" width="120" height="150"><canvas id="tvFlick" width="60" height="75"></canvas></div>
-      <div class="read"><span class="chip" id="tvCh">CH 00</span><b class="mega" id="tvName">All</b><span class="mono" id="tvCount"></span><span class="mono hint">turn the dial: drag it, scroll on it, or use ← →</span></div>
+      <div class="read"><span class="chip" id="tvCh">CH 00</span><b class="mega" id="tvName">All</b><span class="mono" id="tvCount"></span><span class="mono hint">turn the dial: drag it<span class="desk">, scroll on it, or use ← →</span></span></div>
     </div>
     <div class="filters" id="filters" role="group" aria-label="Filter the archive"></div>
     <ul class="rows" id="rows"></ul>
-  </section>
-
-  <section id="lab" aria-labelledby="lab-title">
-    <h2 class="mega sec-title split" id="lab-title">Lab<span class="dot">.</span></h2>
-    <span class="label">[ make something else: five shards of the work, yours to arrange ]</span>
-    <div class="lab reveal">
-      <canvas id="labCanvas" width="900" height="1125" tabindex="0" role="img" aria-label="Collage canvas. Drag a shard to move it. With the canvas focused: arrow keys move the selected shard, R turns it, plus and minus resize it, and 1 to 5 pick a shard."></canvas>
-      <div class="labc">
-        <div class="lgroup"><span class="chip">01 · Transform</span><div class="lrow"><button class="vbtn" type="button" id="labTurn">↻ turn</button><button class="vbtn" type="button" id="labUp">+ bigger</button><button class="vbtn" type="button" id="labDown">− smaller</button><button class="vbtn" type="button" id="labFront">↑ front</button></div><button class="br" type="button" id="labShuffle">Make something else ↻</button></div>
-        <div class="lgroup" style="justify-items:stretch"><span class="chip" style="justify-self:start">02 · Color</span><div class="lrow" id="labTones"></div><label class="mono" for="labGrain" style="font-size:12px;color:var(--dim)">grain</label><input type="range" id="labGrain" min="0" max="100" value="40"></div>
-        <div class="lgroup" style="justify-items:stretch"><label class="chip" for="labWords" style="justify-self:start">03 · Export</label><input type="text" id="labWords" class="ltext" maxlength="24" placeholder="five words for you" autocomplete="off"><label class="tone" style="justify-self:start"><input type="checkbox" id="labStamp" checked><span class="sw" style="background:#f1ede4"></span>5W4U sticker on the export</label><button class="br" type="button" id="labSave" style="--c:var(--ink);justify-self:start">Download PNG ↓</button></div>
-        <p class="mono hint">Drag a shard to move it. The pieces come from the archive; the export is yours to post. Tag #5W4U.</p>
-      </div>
-    </div>
   </section>
 
   <section id="info" aria-labelledby="info-title">
@@ -519,6 +501,20 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
     <h2 class="mega sec-title reveal" id="gram-title"><a href="https://www.instagram.com/5words4u/" target="_blank" rel="noopener">@5words4u<span class="dot">.</span></a></h2>
     <p class="mono quiet reveal">[ instagram · the feed moves faster than this page. tap a tile to open it ↗ ]</p>
     <div class="gram" id="gramGrid"></div>
+  </section>
+
+  <section id="lab" aria-labelledby="lab-title">
+    <h2 class="mega sec-title split" id="lab-title">Lab<span class="dot">.</span></h2>
+    <span class="label">[ make something else: five shards of the work, yours to arrange ]</span>
+    <div class="lab reveal">
+      <canvas id="labCanvas" width="900" height="1125" tabindex="0" role="img" aria-label="Collage canvas. Drag a shard to move it. With the canvas focused: arrow keys move the selected shard, R turns it, plus and minus resize it, and 1 to 5 pick a shard."></canvas>
+      <div class="labc">
+        <div class="lgroup"><span class="chip">01 · Transform</span><div class="lrow"><button class="vbtn" type="button" id="labTurn">↻ turn</button><button class="vbtn" type="button" id="labUp">+ bigger</button><button class="vbtn" type="button" id="labDown">− smaller</button><button class="vbtn" type="button" id="labFront">↑ front</button></div><button class="br" type="button" id="labShuffle">Make something else ↻</button></div>
+        <div class="lgroup" style="justify-items:stretch"><span class="chip" style="justify-self:start">02 · Color</span><div class="lrow" id="labTones"></div><label class="mono" for="labGrain" style="font-size:12px;color:var(--dim)">grain</label><input type="range" id="labGrain" min="0" max="100" value="40"></div>
+        <div class="lgroup" style="justify-items:stretch"><label class="chip" for="labWords" style="justify-self:start">03 · Export</label><input type="text" id="labWords" class="ltext" maxlength="24" placeholder="five words for you" autocomplete="off"><label class="tone" style="justify-self:start"><input type="checkbox" id="labStamp" checked><span class="sw" style="background:#f1ede4"></span>5W4U sticker on the export</label><button class="br" type="button" id="labSave" style="--c:var(--ink);justify-self:start">Download PNG ↓</button></div>
+        <p class="mono hint">Drag a shard to move it. The pieces come from the archive; the export is yours to post. Tag #5W4U.</p>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -556,17 +552,31 @@ body::after{content:'';position:fixed;inset:-5%;z-index:70;pointer-events:none;o
 
 <script>
 'use strict';
-// To add a piece: drop art/full/<slug>.webp + art/thumb/<slug>.webp, add one line to WORKS, five words to FIVE and a sentence to NOTES.
+// To add a piece: drop <slug>.webp in art/full, art/thumb and art/small (a video only needs art/thumb), add one line to WORKS, five words to FIVE and a sentence to NOTES.
 const SERIES = [
   ['Distorted Identity', 'Digital collage / portraits'],
   ['Foreign Objects', '3D chrome in real places'],
   ['After Hours', 'Cars, trains, night'],
-  ['Visual Noise', 'Posters, type, loops'],
+  ['Visual Noise', 'Posters & type'],
   ['Graphite', 'Pencil on paper'],
   ['Extended Archive', 'Posters & client work'],
 ];
 const WORKS = [
-  // slug, title, medium, series, width, height[, video: an .mp4 path, or yt:<YouTube id> with the still in art/]
+  // Video: slug, title, medium, -1, width, height, an .mp4 path or yt:<YouTube id>, seconds. Stills in art/thumb (and art/full for Selected).
+  ['luck','Luck','Video Edit',-1,936,526,'yt:27_acp7ebK4',99],
+  ['fade','Fade','Music Video',-1,1280,720,'yt:8WcStvUz9wU',91],
+  ['liquid-chrome','Liquid Chrome','Motion / 3D',-1,1440,810,'motion/liquid-chrome.mp4',8],
+  ['apple','Apple','Motion / Ad Concept',-1,1192,670,'yt:Akcp6IzgnQo',18],
+  ['chicken','Chicken','Video Edit',-1,1280,720,'yt:JloWNZAzWF0',24],
+  ['osamason','Ref: Osamason','Video Edit',-1,1280,720,'yt:18iRxq6-Caw',26],
+  ['lucifer',"Lucifer's Favorite Color",'Video Edit',-1,1280,720,'yt:ml2N6OHfmZQ',32],
+  ['wordmark','Wordmark','Motion / Ident',-1,1440,810,'motion/wordmark.mp4',6],
+  ['mascot','5W4U Mascot','Motion / Character',-1,1920,1080,'motion/mascot.mp4',5],
+  ['signal-loop','Signal Loop','Motion / Type',-1,1440,810,'motion/signal-loop.mp4',3],
+  ['tfc','TFC','Logo Animation',-1,1440,810,'motion/tfc.mp4',3],
+  ['final-logo','Final Logo','Logo Animation',-1,1280,720,'yt:lgyT7ZuO4n0',5],
+  ['jbv','JBV','Logo Animation',-1,1080,1080,'motion/jbv.mp4',2],
+  // Stills: slug, title, medium, series, width, height
   ['scorch','Scorch','Digital Collage / Portrait',0,1086,1448],
   ['neon-rupture','Neon Rupture','Digital Collage / Portrait',0,1050,1489],
   ['untitled-i','Untitled I','Distressed Photo',0,1740,2000],
@@ -584,19 +594,13 @@ const WORKS = [
   ['skate','Skate.','Photo / Poster',3,1325,2048],
   ['mikany','Mikany','Poster / Typography',3,1294,2000],
   ['loud-geometry','Loud Geometry','Poster / Event Design',3,1214,1876],
-  ['liquid-chrome','Liquid Chrome','Motion / 3D',3,1440,810,'motion/liquid-chrome.mp4'],
-  ['luck','Luck','Video Edit',3,936,526,'yt:27_acp7ebK4'],
-  ['apple','Apple','Motion / Ad Concept',3,1192,670,'yt:Akcp6IzgnQo'],
-  ['mascot','5W4U Mascot','Motion / Character',3,1920,1080,'motion/mascot.mp4'],
-  ['signal-loop','Signal Loop','Motion / Type',3,1440,810,'motion/signal-loop.mp4'],
-  ['wordmark','Wordmark','Motion / Ident',3,1440,810,'motion/wordmark.mp4'],
   ['x','X','Pencil Drawing / Portrait',4,948,1116],
   ['besma','Besma','Pencil Drawing / Figure Study',4,960,1280],
   ['violet-haze','Violet Haze','Visual',5,1294,2000],
   ['fly','Fly','Portrait / Poster',5,1294,2000],
   ['black-ops','Black Ops','Poster / Art',5,1294,2000],
   ['magic','Magic','Poster / Illustration',5,2000,1266],
-].map(([slug,title,cat,series,w,h,video])=>({slug,title,cat,series,w,h,video}));
+].map(([slug,title,cat,series,w,h,video,secs])=>({slug,title,cat,series,w,h,video,secs}));
 // Five words for each piece. 5W4U = five words for you.
 const FIVE = {
   'scorch': 'lighter, smoke, a burning stare', 'neon-rupture': 'pink heat tearing through cyan', 'untitled-i': 'gold grain swallowing a body',
@@ -609,6 +613,8 @@ const FIVE = {
   'yellow-jacket': 'red hair, yellow jacket, dissolving', 'che': 'green ink, a scope, lilies', 'angel': 'paper wings on cracked newsprint',
   'skate': 'ollie, gold grain, one word',
   'wordmark': 'the name, poured, snapping back',
+  'fade': 'white windows burning through black', 'chicken': 'curry highlights, lyrics, number thirty', 'osamason': 'neon ink, spikes, loud letters',
+  'lucifer': 'hooded figure, green smoke, lyrics', 'tfc': 'three letters bent from neon', 'final-logo': 'green drop among neon triangles', 'jbv': 'chrome initials, purple glow, star',
   'liquid-chrome': 'pink glass melting into chrome', 'luck': 'purple light, bucket hat, luck', 'apple': 'your whole health, one spiral', 'mascot': 'kid lands, then letters build',
 };
 // One sentence on how each piece was made, shown in the viewer.
@@ -645,23 +651,9 @@ const NOTES = {
 };
 WORKS.forEach(w => { if (w.video?.startsWith('yt:')) { w.yt = w.video.slice(3); w.video = ''; } w.five = FIVE[w.slug] || w.cat; w.note = NOTES[w.slug] || ''; });
 const HERO = ['neon-rupture','scorch','profusion','crimson','untitled-i','mikany','heat-check'];
-const FEATURED = ['liquid-chrome','luck','wordmark','apple','mascot','scorch','profusion','crimson','mikany'];
-const REEL = [
-  // id, title, medium, poster, seconds[, wide]. Loops are always wide; four columns, so keep the rows adding up.
-  ['27_acp7ebK4','Luck','Video Edit','art/full/luck.webp',99,1],
-  ['Akcp6IzgnQo','Apple','Ad Concept / Motion','art/full/apple.webp',18,1],
-  ['8WcStvUz9wU','Fade','Music Video','',91],
-  ['JloWNZAzWF0','Chicken','Edit','',24],
-  ['18iRxq6-Caw','Ref: Osamason','Edit','',26],
-  ['ml2N6OHfmZQ',"Lucifer's Favorite Color",'Edit','https://i.ytimg.com/vi/ml2N6OHfmZQ/hq1.jpg',32],
-  ['loop:motion/liquid-chrome.mp4','Liquid Chrome','Motion / 3D','art/thumb/liquid-chrome.webp',8],
-  ['loop:motion/wordmark.mp4','Wordmark','Motion / Ident','art/thumb/wordmark.webp',6],
-  ['loop:motion/tfc.mp4','TFC','Logo Animation','art/thumb/tfc.webp',3],
-  ['lgyT7ZuO4n0','Final Logo','Logo Animation','',5],
-  ['file:motion/jbv.mp4','JBV','Logo Animation','art/thumb/jbv.webp',2],
-  ['loop:motion/mascot.mp4','5W4U Mascot','Motion / Character','art/thumb/mascot.webp',5],
-  ['loop:motion/signal-loop.mp4','Signal Loop','Motion / Type','art/thumb/signal-loop.webp',3],
-];
+// The clips in Selected are not repeated in Motion, and Archive lists only the stills.
+const FEATURED = ['luck','fade','liquid-chrome','apple','scorch','profusion','mikany'];
+const BIG = ['chicken','osamason','lucifer','wordmark','mascot','signal-loop']; // half-width in Motion; the rest are thirds
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -671,7 +663,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = () => matchMedia('(max-width:900px)').matches;
 const track = (name, p) => typeof gtag === 'function' && gtag('event', name, p);
 const bySlug = s => WORKS.find(w => w.slug === s);
-const ORDER = SERIES.flatMap((_, i) => WORKS.filter(w => w.series === i));
+const VIDEOS = WORKS.filter(w => w.series < 0), STILLS = SERIES.flatMap((_, i) => WORKS.filter(w => w.series === i));
+const ORDER = [...VIDEOS, ...STILLS]; // the order of Prev and Next
 ORDER.forEach((w, i) => { w.i = i; w.file = `${pad(w.series + 1)}.${pad(ORDER.filter(o => o.series === w.series).indexOf(w) + 1)}`; });
 // loading must be set before src, or the fetch starts eagerly anyway.
 const img = (w, size = 'thumb', lazy = true) => { const i = new Image(w.w, w.h); if (lazy) i.loading = 'lazy'; i.decoding = 'async'; i.alt = `${w.title}, ${w.cat}`; i.src = `art/${size}/${w.slug}.webp`; return i; };
@@ -681,7 +674,7 @@ const fmt = s => s >= 60 ? `${Math.floor(s / 60)}:${pad(Math.round(s % 60))}` : 
 // On unless the visitor turned it off, which is remembered. One master bus with a compressor and
 // a generated reverb. Every sound is short: nothing plays in the background.
 const Sound = (() => {
-  let ctx, master, conv, on = localStorage.getItem('snd') !== 'off', last = 0, tuned = false;
+  let ctx, master, conv, on = localStorage.getItem('snd') !== 'off', last = 0;
   const scale = [0, 3, 5, 7, 10, 12, 15, 17]; // minor pentatonic: any order sounds musical
   const white = sec => { const len = Math.ceil(ctx.sampleRate * sec), b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; return b; };
   // Not live until the browser lets audio run, so blocked sounds are dropped, not queued up to blare all at once.
@@ -689,11 +682,10 @@ const Sound = (() => {
   function init() {
     ctx = new AudioContext();
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.connect(ctx.destination);
-    master = ctx.createGain(); master.gain.value = .9; master.connect(comp);
+    master = ctx.createGain(); master.gain.value = 1.8; master.connect(comp);
     const len = ctx.sampleRate * 1.8, ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.6; }
     conv = ctx.createConvolver(); conv.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .3; conv.connect(wet).connect(master);
-    ctx.onstatechange = () => { if (live() && !tuned) { tuned = true; api.tune(); } };
     document.addEventListener('visibilitychange', () => { if (!on) return; document.hidden ? ctx.suspend() : ctx.resume(); });
   }
   function env(node, vol, t, a, dur, send = .5) {
@@ -701,7 +693,7 @@ const Sound = (() => {
     node.connect(g); g.connect(master); if (send) { const s = ctx.createGain(); s.gain.value = send; g.connect(s).connect(conv); }
   }
   function tone(freq, dur, type, vol, o = {}) {
-    const t = ctx.currentTime, osc = ctx.createOscillator(); osc.type = type; osc.frequency.setValueAtTime(freq, t);
+    const t = ctx.currentTime + (o.at || 0), osc = ctx.createOscillator(); osc.type = type; osc.frequency.setValueAtTime(freq, t);
     if (o.drop) osc.frequency.exponentialRampToValueAtTime(o.drop, t + dur); if (o.detune) osc.detune.value = o.detune;
     env(osc, vol, t, o.a || .004, dur, o.send); osc.start(t); osc.stop(t + dur + .05);
   }
@@ -713,22 +705,27 @@ const Sound = (() => {
   const api = {
     get on() { return on; },
     set(v) {
-      on = v; tuned = false; localStorage.setItem('snd', v ? 'on' : 'off');
-      if (on) this.start(); else ctx?.suspend();
+      on = v; localStorage.setItem('snd', v ? 'on' : 'off');
+      if (on) this.start().then(() => this.five()); else ctx?.suspend();
       this.label();
     },
-    start() { if (!on || live()) return; ctx || init(); ctx.resume(); },
+    // Resolves once audio really runs, so a sound can wait for the click that unlocked it.
+    async start() { if (!on) return; ctx || init(); await ctx.resume(); },
     label() { $('#snd').setAttribute('aria-pressed', on); $('#sndLabel').textContent = on ? 'Sound on' : 'Sound off'; },
-    note(n, vol = .05) { if (!live() || !gate(35)) return; const f = 220 * 2 ** (scale[((n % 8) + 8) % 8] / 12); tone(f, .55, 'triangle', vol, {detune: -5, send: .7}); tone(f, .45, 'sine', vol * .6, {detune: 6, send: .7}); },
-    tick() { if (!live() || !gate(35)) return; noise(.03, 5000, 2500, .035, 1.5); tone(2600 + Math.random() * 400, .02, 'sine', .015, {send: 0}); },
-    click() { if (!live()) return; noise(.015, 2200, 700, .14, 1.2, {send: 0}); tone(180, .06, 'sine', .12, {drop: 70, send: 0}); },
-    hit() { if (!live()) return; tone(150, .28, 'sine', .25, {drop: 48, a: .002}); noise(.02, 3500, 900, .06, .8, {send: 0}); },
-    snap() { if (!live()) return; noise(.07, 2400, 300, .14, .9); tone(110, .22, 'sine', .22, {drop: 40}); },
-    whoosh() { if (live()) noise(.5, 250, 5500, .05, 1, {a: .12}); },
-    hiss(d = .4) { if (!live()) return; noise(d, 3000, 1200, .09, .4, {a: .01}); tone(130, .14, 'sine', .14, {drop: 45}); },
-    zap() { if (live()) noise(.045, 3200, 700, .028, 1.2, {send: 0}); },
-    tune() { if (!live()) return; noise(.55, 400, 6000, .06, .6, {a: .05}); tone(320, .4, 'sine', .04, {drop: 1300}); },
-    arp() { if (!live()) return; [0, 2, 4, 7].forEach((n, k) => setTimeout(() => { last = 0; this.note(n, .06); }, k * 95)); },
+    // Pointing at things stays soft; opening, closing and pressing are the ones meant to be heard.
+    note(n, vol = .07) { if (!live() || !gate(35)) return; const f = 220 * 2 ** (scale[((n % 8) + 8) % 8] / 12); tone(f, .55, 'triangle', vol, {detune: -5, send: .7}); tone(f, .45, 'sine', vol * .6, {detune: 6, send: .7}); },
+    tick() { if (!live() || !gate(35)) return; noise(.03, 5000, 2500, .07, 1.5); tone(2600 + Math.random() * 400, .02, 'sine', .03, {send: 0}); },
+    click() { if (!live()) return; noise(.015, 2200, 700, .3, 1.2, {send: 0}); tone(180, .06, 'sine', .26, {drop: 70, send: 0}); },
+    hit() { if (!live()) return; tone(150, .28, 'sine', .4, {drop: 48, a: .002}); noise(.02, 3500, 900, .12, .8, {send: 0}); },
+    snap() { if (!live()) return; noise(.07, 2400, 300, .3, .9); tone(110, .22, 'sine', .36, {drop: 40}); },
+    whoosh() { if (live()) noise(.5, 250, 5500, .2, 1, {a: .12}); },
+    // A video opens like a tape going in: the clunk, then the tube warming up.
+    tape() { if (!live()) return; noise(.05, 1400, 350, .4, .9, {send: .2}); tone(95, .2, 'sine', .4, {drop: 45}); tone(220, .5, 'triangle', .1, {drop: 660, a: .16, at: .07}); },
+    close() { if (!live()) return; noise(.28, 4200, 220, .22, 1, {a: .02}); tone(240, .2, 'sine', .16, {drop: 70}); },
+    hiss(d = .4) { if (!live()) return; noise(d, 3000, 1200, .2, .4, {a: .01}); tone(130, .14, 'sine', .24, {drop: 45}); },
+    zap() { if (live()) noise(.045, 3200, 700, .06, 1.2, {send: 0}); },
+    // The signature: five notes, one for each word.
+    five() { if (!live()) return; [0, 2, 3, 4, 7].forEach((n, k) => { const f = 220 * 2 ** (scale[n] / 12); tone(f, k === 4 ? 1.1 : .5, 'triangle', .1, {at: k * .085, send: .8}); tone(f / 2, .3, 'sine', .055, {at: k * .085, send: .3}); }); },
   };
   return api;
 })();
@@ -741,13 +738,31 @@ HERO.map(bySlug).forEach((w, n) => {
   const b = el('button', 'cap'); b.type = 'button'; b.setAttribute('aria-label', `Open ${w.title}`); b.dataset.cur = 'View';
   b.style.cssText = `--h:${[78,92,64,100,70,86,60][n]};--d:${-n * .37}s;--t:${2.2 + (n % 3) * .4}s;--shape:${SHARDS[n]};--z:${DEPTH[n]}`;
   const i = img(w, 'small', n > 4); i.srcset = `art/small/${w.slug}.webp 480w, art/thumb/${w.slug}.webp 900w`; i.sizes = '(max-width:900px) 20vw, 24vw'; if (n < 5) i.fetchPriority = 'high';
-  b.append(i); b.addEventListener('click', () => openWork(w.i));
+  b.append(i, el('canvas')); b.addEventListener('click', () => openWork(w.i));
   caps.append(b);
 });
+// The clip starts after the page has loaded, and each shard shows its own slice of it. Without it (reduced motion, no autoplay) the stills stay.
+if (!reduce) {
+  const clip = $('#heroClip'), views = [...caps.children].map((b, n) => ({b, n, c: b.lastChild, x: b.lastChild.getContext('2d')}));
+  let raf = 0, at = -1;
+  const slice = () => {
+    raf = requestAnimationFrame(slice); if (clip.currentTime === at || clip.readyState < 2) return; at = clip.currentTime;
+    const seen = views.filter(v => v.b.offsetWidth), bw = caps.clientWidth, bh = caps.clientHeight, k = Math.max(bw / clip.videoWidth, bh / clip.videoHeight);
+    const ox = (clip.videoWidth - bw / k) / 2;
+    seen.forEach(({b, n, c, x}) => {
+      const w = bw / seen.length, h = bh * [78,92,64,100,70,86,60][n] / 100, cw = Math.round(w / 2), ch = Math.round(h / 2);
+      if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+      x.drawImage(clip, ox + n * w / k, (clip.videoHeight - h / k) / 2, w / k, h / k, 0, 0, cw, ch);
+    });
+    caps.classList.add('live');
+  };
+  const watch = () => { clip.src = 'motion/hero.mp4'; new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { clip.play().catch(() => {}); slice(); } else clip.pause(); }).observe(hero); };
+  document.readyState === 'complete' ? watch() : addEventListener('load', watch);
+}
 $$('#name > span').forEach(s => s.dataset.t = s.textContent);
 // The signal glitches once, when you arrive, and once more if you press Enter.
-function glitch() { if (reduce || name.classList.contains('glitch')) return; name.classList.add('glitch'); Sound.zap(); setTimeout(() => name.classList.remove('glitch'), 440); }
-setTimeout(glitch, 1700);
+function glitch(quiet) { if (reduce || name.classList.contains('glitch')) return; name.classList.add('glitch'); if (!quiet) Sound.zap(); setTimeout(() => name.classList.remove('glitch'), 440); }
+setTimeout(() => glitch(), 1700);
 
 // Marquee: the phrase repeated six times; the loop below slides it, faster when you scroll fast.
 const mt = $('#mtrack');
@@ -767,23 +782,12 @@ st.childNodes.forEach(node => {
 st.replaceChildren(...words);
 st.querySelectorAll('span').forEach((s, i, all) => { s.style.setProperty('--i', i); st.style.setProperty('--n', all.length); });
 
-// Channel rows: black until one crosses the middle of the screen, where the colour wipes through it; hover lights a row too.
-SERIES.forEach(([name, sub], i) => {
-  const li = el('li', 'wipe'), b = el('button'); b.type = 'button'; b.dataset.cur = 'Open';
-  b.append(el('span', 'mega', name));
-  b.addEventListener('click', () => { setDial(i + 1, true); $('#archive').scrollIntoView(); });
-  const fill = el('span', 'fill'); fill.setAttribute('aria-hidden', 'true'); fill.append(el('span', 'mega', name));
-  const meta = el('span', 'meta'); const count = WORKS.filter(w => w.series === i).length;
-  meta.append(el('span', 'tag', `CH ${pad(i + 1)} / ${sub} / ${count}`));
-  li.append(b, fill, meta); $('#wipes').append(li);
-});
-
 // Selected: one panel per piece on the sideways track.
 const htrack = $('#htrack');
 FEATURED.map(bySlug).forEach((w, k) => {
   const p = el('article', 'hpanel reveal'); p.setAttribute('aria-label', w.title);
   const dl = el('dl');
-  [['Five words', w.five], ['Series', SERIES[w.series][0]], ['Medium', w.cat], ['File', w.file]].forEach(([k, v]) => {
+  [['Five words', w.five], ['Medium', w.cat]].forEach(([k, v]) => {
     const d = el('div'), dt = el('dt'); dt.append(el('span', 'chip', k)); d.append(dt, el('dd', '', v)); dl.append(d);
   });
   const media = el('div', 'media'), b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `Open ${w.title}`); b.dataset.cur = 'View';
@@ -800,9 +804,9 @@ FEATURED.map(bySlug).forEach((w, k) => {
 // Archive: the dial picks a channel; the list and the little TV follow it.
 const peek = $('#peek'), rows = $('#rows'), filters = $('#filters');
 const knob = $('#knob'), tvImg = $('#tvImg'), tvFl = $('#tvFlick'), tvFx = tvFl.getContext('2d'), tvFData = tvFx.createImageData(tvFl.width, tvFl.height);
-const CHAN = [['All', 'every piece', WORKS.length], ...SERIES.map(([n, sub], i) => [n, sub, WORKS.filter(w => w.series === i).length])];
+const CHAN = [['All', 'every still', STILLS.length], ...SERIES.map(([n, sub], i) => [n, sub, WORKS.filter(w => w.series === i).length])];
 let dial = -1;
-ORDER.forEach((w, k) => {
+STILLS.forEach((w, k) => {
   const li = el('li', 'row reveal'), b = el('button'); b.type = 'button'; b.dataset.series = w.series; b.dataset.cur = 'View'; li.style.setProperty('--k', k % 6);
   const rt = img(w, 'small'); rt.className = 'rt'; rt.alt = '';
   b.append(rt, el('span', 'mega', w.title), el('span', 'mono medium', w.five), el('span', 'tag', SERIES[w.series][0]));
@@ -827,7 +831,7 @@ function setDial(n, quiet) {
   knob.style.setProperty('--a', `${n * 45 - 135}deg`); knob.setAttribute('aria-valuenow', n); knob.setAttribute('aria-valuetext', CHAN[n][0]);
   knob.querySelectorAll('.ticks i').forEach((t, k) => t.classList.toggle('on', k === n));
   $('#tvCh').textContent = `CH ${pad(n)}`; $('#tvName').textContent = CHAN[n][0]; $('#tvCount').textContent = `${CHAN[n][1]} / ${CHAN[n][2]} pieces`;
-  const w = n ? ORDER.find(o => o.series === n - 1) : bySlug(HERO[0]); tvImg.src = `art/small/${w.slug}.webp`;
+  const w = n ? STILLS.find(o => o.series === n - 1) : bySlug(HERO[0]); tvImg.src = `art/small/${w.slug}.webp`;
   filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === n));
   rows.querySelectorAll('.row').forEach(r => r.hidden = n !== 0 && +r.firstChild.dataset.series !== n - 1);
   if (!first) { flick(); if (!quiet) Sound.click(); }
@@ -847,16 +851,15 @@ knob.addEventListener('keydown', e => {
 });
 
 // Motion reel: one treatment for every thumbnail, with the length on each.
-REEL.forEach(([id, title, cat, poster, secs, wide], k) => {
-  const loop = id.startsWith('loop:'), file = id.startsWith('file:'), src = id.slice(5);
-  const b = el('button', 'clip reveal' + (loop || wide ? ' loop' : '')); b.type = 'button'; b.setAttribute('aria-label', `Play ${title}, ${fmt(secs)}`); b.dataset.cur = 'Play'; b.style.setProperty('--k', k % 4);
-  const f = el('div', 'frame');
-  if (loop) { const v = el('video'); Object.assign(v, {muted: true, loop: true, playsInline: true, poster, src, preload: 'none'}); v.setAttribute('aria-hidden', 'true'); f.append(v); }
-  else { const i = new Image(480, 270); i.src = poster || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; i.alt = ''; i.loading = 'lazy'; f.append(i); }
-  f.append(el('span', 'play', '[ ▶ PLAY ]'), el('span', 'len', loop ? `${fmt(secs)} loop` : fmt(secs)));
-  const c = el('div', 'cap-line'); c.append(el('b', '', title), el('span', 'tag', cat));
-  b.append(f, c);
-  b.addEventListener('click', () => (loop || file) ? openVideo(title, cat, src) : openVideo(title, cat, null, id));
+VIDEOS.filter(w => !FEATURED.includes(w.slug)).forEach((w, k) => {
+  const b = el('button', 'clip reveal' + (BIG.includes(w.slug) ? ' big' : '')); b.type = 'button'; b.setAttribute('aria-label', `Play ${w.title}, ${fmt(w.secs)}`); b.dataset.cur = 'Play'; b.style.setProperty('--k', k % 3);
+  const f = el('div', 'frame'), poster = `art/thumb/${w.slug}.webp`;
+  if (w.video) { const v = el('video'); Object.assign(v, {muted: true, loop: true, playsInline: true, poster, preload: 'none', src: w.video}); v.setAttribute('aria-hidden', 'true'); f.append(v); }
+  else { const i = new Image(900, 506); i.loading = 'lazy'; i.alt = ''; i.src = poster; f.append(i); }
+  f.append(el('span', 'play', '[ ▶ PLAY ]'), el('span', 'len', w.video ? `${fmt(w.secs)} loop` : fmt(w.secs)));
+  const c = el('div', 'cap-line'); c.append(el('b', '', w.title), el('span', 'tag', w.cat));
+  b.append(f, c, el('span', 'mono five', w.five));
+  b.addEventListener('click', () => openWork(w.i));
   $('#reel').append(b);
 });
 
@@ -891,7 +894,7 @@ function shardOf(im) { // a random 4 or 5 point polygon over the image, in image
   return pts;
 }
 async function shuffle() {
-  const pick = WORKS.filter(w => !w.video && !w.yt).sort(() => Math.random() - .5).slice(0, 5);
+  const pick = [...STILLS].sort(() => Math.random() - .5).slice(0, 5);
   const ims = await Promise.all(pick.map(loadThumb));
   pieces = pick.map((w, k) => { const im = ims[k]; if (!im) return null; return {w, im, pts: shardOf(im), x: LW * (.22 + Math.random() * .56), y: LH * (.2 + Math.random() * .6), s: LW * (.45 + Math.random() * .3) / im.width, rot: (Math.random() - .5) * .9}; }).filter(Boolean);
   sel = pieces.length - 1; draw(); Sound.note(3 + Math.floor(Math.random() * 4));
@@ -987,9 +990,9 @@ $$('.split').forEach(h => {
 // Viewer (native <dialog>: Esc, focus trap and top layer for free). Click a piece to zoom, move to pan.
 const viewer = $('#viewer'), stage = $('#vStage');
 let current = -1;
-function show(kicker, title, cat, note, node, nav) {
+function show(kicker, title, cat, note, node) {
   $('#vKicker').textContent = kicker; $('#vTitle').textContent = title; $('#vCat').textContent = cat; $('#vNote').textContent = note;
-  $('#vNav').hidden = !nav; stage.replaceChildren(node); Sound.whoosh();
+  stage.replaceChildren(node);
   if (!viewer.open) viewer.showModal();
 }
 // Signature moment: an opened piece arrives as seven slanted shards, split into
@@ -1022,19 +1025,12 @@ function openWork(i) {
   const w = ORDER[current];
   let node;
   if (w.yt) node = player(w.yt, w.title);
-  else if (w.video) { node = el('video'); Object.assign(node, {src: w.video, controls: true, loop: true, autoplay: true, muted: true, playsInline: true}); }
+  else if (w.video) { node = el('video'); Object.assign(node, {src: w.video, controls: true, loop: true, autoplay: true, muted: true, playsInline: true}); node.addEventListener('error', () => stage.replaceChildren(el('p', 'mono', 'This video could not load.')), {once: true}); }
   else { node = img(w, 'full', false); node.dataset.cur = 'Zoom'; }
-  show(`File ${w.file} / ${SERIES[w.series][0]}`, w.title, `“${w.five}” / ${w.cat}`, w.note, node, true);
-  if (!w.video && !w.yt) fracture(node);
-  track('portfolio_artwork_open', {artwork_title: w.title});
-}
-function openVideo(title, cat, src, yt) {
-  current = -1;
-  let node;
-  if (yt) node = player(yt, title);
-  else { node = el('video'); Object.assign(node, {src, controls: true, autoplay: true, playsInline: true}); node.addEventListener('error', () => stage.replaceChildren(el('p', 'mono', 'This video could not load.')), {once: true}); }
-  show('Motion', title, cat, '', node, false);
-  track('portfolio_video_open', {video_title: title});
+  const film = w.series < 0;
+  show(film ? `Motion / ${fmt(w.secs)}` : `File ${w.file} / ${SERIES[w.series][0]}`, w.title, `“${w.five}” / ${w.cat}`, w.note, node);
+  if (film) { Sound.tape(); track('portfolio_video_open', {video_title: w.title}); }
+  else { Sound.whoosh(); fracture(node); track('portfolio_artwork_open', {artwork_title: w.title}); }
 }
 const zoomAt = (i, e) => { const r = stage.getBoundingClientRect(); i.style.transformOrigin = `${(clamp((e.clientX - r.left) / r.width) * 100).toFixed(1)}% ${(clamp((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`; };
 stage.addEventListener('click', e => { const i = e.target; if (i.tagName !== 'IMG') return; zoomAt(i, e); i.classList.toggle('zoomed'); i.dataset.cur = i.classList.contains('zoomed') ? 'Close' : 'Zoom'; cur.textContent = i.dataset.cur; Sound.tick(); });
@@ -1043,9 +1039,9 @@ $('#vClose').addEventListener('click', () => viewer.close());
 $('#vPrev').addEventListener('click', () => openWork(current - 1));
 $('#vNext').addEventListener('click', () => openWork(current + 1));
 viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
-viewer.addEventListener('close', () => { stage.replaceChildren(); current = -1; });
+viewer.addEventListener('close', () => { stage.replaceChildren(); current = -1; Sound.close(); });
 addEventListener('keydown', e => {
-  if (!viewer.open || current < 0) return;
+  if (!viewer.open || current < 0 || e.target.tagName === 'VIDEO') return; // on a video the arrows seek
   if (e.key === 'ArrowLeft') openWork(current - 1);
   if (e.key === 'ArrowRight') openWork(current + 1);
   if (e.key === 'z' || e.key === 'Z') stage.querySelector('img')?.classList.toggle('zoomed');
@@ -1054,15 +1050,17 @@ document.querySelectorAll('a[href*="instagram.com"]').forEach(a => a.addEventLis
 
 // Sound hooks: one delegated listener each, so every link and button gets a voice.
 $('#snd').addEventListener('click', () => { Sound.set(!Sound.on); });
-$('#enter').addEventListener('click', glitch);
+$('#enter').addEventListener('click', () => { glitch(true); Sound.start().then(() => Sound.five()); });
 // Sound starts by itself where the browser allows it. Most hold audio until the first click, tap or key, so that starts it too.
 Sound.label(); Sound.start();
 ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(n => addEventListener(n, e => { if (!e.target.closest?.('#snd')) Sound.start(); }, {capture: true, passive: true}));
-let hovered;
+let hovered, px = -1, py = -1;
+addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, {passive: true});
 document.addEventListener('pointerover', e => {
+  // Only a mouse that really moved: not a tap, not the page scrolling under a still pointer, and not over a playing video.
+  if (e.pointerType !== 'mouse' || viewer.open || (e.clientX === px && e.clientY === py)) return;
   const t = e.target.closest('a,button'); if (t === hovered) return; hovered = t; if (!t) return;
   if (t.classList.contains('cap')) Sound.note([...caps.children].indexOf(t));
-  else if (t.closest('.wipe')) Sound.note($$('.wipe').indexOf(t.closest('.wipe')) + 2);
   else if (t.closest('.row')) Sound.note($$('.row').indexOf(t.closest('.row')) % 8);
   else if (t.closest('.hpanel')) Sound.note(3 + Math.floor(Math.random() * 4));
   else Sound.tick();
@@ -1071,9 +1069,9 @@ document.addEventListener('click', e => { const t = e.target.closest('a,button')
 
 // TV static. Plays once as the intro, then on every jump between sections like changing channels.
 const tv = $('#static'), tvx = tv.getContext('2d'), tvImgData = tvx.createImageData(tv.width, tv.height);
-function burst(ms, then) {
+function burst(ms, then, quiet) {
   if (reduce) { then?.(); return; }
-  Sound.hiss(); const t0 = performance.now(); let fired = !then;
+  if (!quiet) Sound.hiss(); const t0 = performance.now(); let fired = !then;
   (function frame(now) {
     const k = (now - t0) / ms, b = tvImgData.data;
     for (let i = 0; i < b.length; i += 4) { const v = Math.random() * 255 | 0; b[i] = b[i + 1] = b[i + 2] = v; b[i + 3] = 255; }
@@ -1098,7 +1096,7 @@ document.addEventListener('click', e => {
   const target = $(a.getAttribute('href')); if (!target) return;
   e.preventDefault();
   if (reduce) { jump(target); history.replaceState(null, '', a.getAttribute('href')); return; }
-  burst(420, () => { jump(target); history.replaceState(null, '', a.getAttribute('href')); onScroll(); });
+  burst(420, () => { jump(target); history.replaceState(null, '', a.getAttribute('href')); onScroll(); }, a.id === 'enter');
 });
 
 // Cursor: a red dot that grows and names the action (desktop only). Bracket buttons lean toward it.
@@ -1125,7 +1123,7 @@ stmt.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || reduce) return;
   if (tlast) tdist += Math.hypot(e.clientX - tlast.x, e.clientY - tlast.y); tlast = {x: e.clientX, y: e.clientY};
   if (tdist < 110 || live > 9) return; tdist = 0;
-  const w = ORDER[tn++ % ORDER.length], r = stmt.getBoundingClientRect(), i = img(w, 'small', false);
+  const w = STILLS[tn++ % STILLS.length], r = stmt.getBoundingClientRect(), i = img(w, 'small', false);
   i.className = 'trail'; i.style.left = (e.clientX - r.left) + 'px'; i.style.top = (e.clientY - r.top) + 'px'; stmt.append(i); live++; Sound.note(tn, .03);
   i.animate([
     {transform: 'translate(-50%,-50%) scale(.5) rotate(-6deg)', opacity: 0},
@@ -1158,7 +1156,7 @@ fiveIn.forEach((inp, k) => {
 });
 $('#fiveForm').addEventListener('submit', e => {
   e.preventDefault(); const words = fiveIn.map(i => i.value.trim()).join(' ');
-  track('portfolio_five_words'); Sound.arp();
+  track('portfolio_five_words'); Sound.five();
   location.href = `mailto:williamschiesser0@gmail.com?subject=${encodeURIComponent('Five words for you: ' + words)}&body=${encodeURIComponent(words + '\n\nMore about the project:\n')}`;
 });
 $('#fiveCopy').addEventListener('click', async () => {
@@ -1179,8 +1177,8 @@ if ('IntersectionObserver' in window) {
 
 // Scroll: one handler per scroll event for the measured things, one loop per frame for the smoothed things.
 const html = document.documentElement, prog = $('#prog');
-const wipes = $$('.wipe'), navLinks = $$('.pill a[href^="#"]'), sections = navLinks.map(a => $(a.getAttribute('href')));
-const hw = $('#work'), hcount = $('#hcount'), hbar = $('#hbar'), N = FEATURED.length;
+const navLinks = $$('.pill a[href^="#"]'), sections = navLinks.map(a => $(a.getAttribute('href')));
+const hw = $('#work'), hcount = $('#hcount'), hbar = $('#hbar'), N = FEATURED.length, PACE = .6; // PACE: px scrolled per px the track moves; lower is a shorter section
 let hspan = 0, hstops = [], hidx = -1, thx = 0, hx = 0, sv = 0, lastY = 0, mq = 0, ticking = false;
 function layoutH() {
   htrack.querySelectorAll('.big').forEach(b => { b.style.fontSize = ''; });
@@ -1191,7 +1189,7 @@ function layoutH() {
   // A long title must not run under the next panel: shrink it to its own media plus a little.
   htrack.querySelectorAll('.media').forEach(m => { const b = m.querySelector('.big'), allow = m.getBoundingClientRect().width + innerWidth * .05, w = b.getBoundingClientRect().width; if (w > allow) b.style.fontSize = (parseFloat(getComputedStyle(b).fontSize) * allow / w).toFixed(1) + 'px'; });
   hstops = [...htrack.querySelectorAll('article')].map(p => p.offsetLeft);
-  hspan = Math.max(0, htrack.scrollWidth - innerWidth); hw.style.height = (innerHeight + hspan) + 'px';
+  hspan = Math.max(0, htrack.scrollWidth - innerWidth); hw.style.height = (innerHeight + hspan * PACE) + 'px';
 }
 function onScroll() {
   ticking = false;
@@ -1201,12 +1199,6 @@ function onScroll() {
   if (!reduce) {
     const r = st.getBoundingClientRect();
     st.style.setProperty('--prog', clamp((vh * .85 - r.top) / (r.height + vh * .35)));
-    wipes.forEach((w, i) => {
-      const b = w.getBoundingClientRect(), c = b.top + b.height / 2 - vh / 2;
-      const p = clamp(1.3 - Math.abs(c) / (b.height * .55));
-      w.style.setProperty('--s', `${(p * 100).toFixed(1)}%`); w.style.setProperty('--dx', `${(c / vh * (i % 2 ? 70 : -70)).toFixed(1)}px`);
-      if (p === 1 && !w.done) { w.done = true; Sound.whoosh(); } else if (p < .4) w.done = false;
-    });
   }
   if (hspan) {
     const r = hw.getBoundingClientRect(), hp = clamp(-r.top / (r.height - vh)); thx = -hp * hspan;
